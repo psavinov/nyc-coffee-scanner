@@ -1,5 +1,5 @@
 import type { Chain } from '../../src/data/types.ts';
-import { normalise, normaliseAddress } from './clean-place.ts';
+import { normalise, normaliseAddress } from '../../src/logic/text.ts';
 import { distance, type Point } from './geo.ts';
 
 export interface Candidate extends Point {

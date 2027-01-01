@@ -4,7 +4,7 @@
  */
 import { parseArgs } from 'node:util';
 import type { LocationsFile, PlaceIdsFile } from '../src/data/types.ts';
-import { normaliseAddress } from './lib/clean-place.ts';
+import { normaliseAddress } from '../src/logic/text.ts';
 import { readData, writeData } from './lib/files.ts';
 import { distance, type Point } from './lib/geo.ts';
 import { load, type LoadedPlace } from './lib/load.ts';

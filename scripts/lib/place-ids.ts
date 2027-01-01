@@ -1,7 +1,7 @@
 /** Keeps the UUID of every place between monthly updates, because notes of users refer to it. */
 import { randomUUID } from 'node:crypto';
 import type { PlaceIdEntry } from '../../src/data/types.ts';
-import { normalise, normaliseAddress } from './clean-place.ts';
+import { normalise, normaliseAddress } from '../../src/logic/text.ts';
 
 export interface PlaceKey {
   name: string;
