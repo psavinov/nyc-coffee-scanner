@@ -35,6 +35,7 @@
   "search.clear": "Clear search",
   "search.hidden": "This place is hidden by the filters, but it is shown now.",
   "legend.title": "Places in the block",
+  "legend.none": "0 or unknown",
   "legend.range": "{{min}}–{{max}}",
   "legend.more": "{{min}} or more",
   "legend.star": "Number of specialty coffee shops",

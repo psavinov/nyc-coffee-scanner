@@ -95,7 +95,7 @@ test('without WebGL there is a message, and search and lists still work', async 
 test('the legend explains the ranges and can be closed', async () => {
   const { user } = await openApp();
   const title = screen.getByRole('button', { name: 'Places in the block' });
-  for (const range of ['0', '1–3', '4–7', '8–12', '13 or more'])
+  for (const range of ['0 or unknown', '1–3', '4–7', '8–12', '13 or more'])
     expect(screen.getByText(range)).toBeInTheDocument();
   await user.click(screen.getByRole('checkbox', { name: /Regular/ }));
   expect(screen.getByText('Counted: Regular coffee shops')).toBeInTheDocument();

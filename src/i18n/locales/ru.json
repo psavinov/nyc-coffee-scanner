@@ -35,6 +35,7 @@
   "search.clear": "Очистить поиск",
   "search.hidden": "Заведение скрыто фильтрами, но сейчас показано.",
   "legend.title": "Заведений в квартале",
+  "legend.none": "0 или неизвестно",
   "legend.range": "{{min}}–{{max}}",
   "legend.more": "{{min}} и больше",
   "legend.star": "Число спешелти-кофеен",

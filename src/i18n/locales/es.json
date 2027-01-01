@@ -35,6 +35,7 @@
   "search.clear": "Borrar búsqueda",
   "search.hidden": "Los filtros ocultan este lugar, pero ahora se muestra.",
   "legend.title": "Lugares en la manzana",
+  "legend.none": "0 o desconocido",
   "legend.range": "{{min}}–{{max}}",
   "legend.more": "{{min}} o más",
   "legend.star": "Número de cafés de especialidad",

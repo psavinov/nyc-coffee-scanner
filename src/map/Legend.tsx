@@ -17,8 +17,9 @@ export function Legend({ isPhone }: { isPhone: boolean }) {
   const label = (i: number) => {
     const min = RANGES[i]!;
     const next = RANGES[i + 1];
+    if (min === 0) return t('legend.none');
     if (next === undefined) return t('legend.more', { min });
-    return next - min === 1 ? String(min) : t('legend.range', { min, max: next - 1 });
+    return t('legend.range', { min, max: next - 1 });
   };
 
   return (
