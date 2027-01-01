@@ -157,7 +157,7 @@ function MenuContent({ onLeave }: { onLeave: () => void }) {
       </div>
       <div className="menu-foot">
         <ClearFilters />
-        <Group gap="md" mt="sm">
+        <Group grow gap="md" mt="sm">
           <Button variant="outline" size="sm" onClick={() => openDialog('contact')}>
             {t('contact.title')}
           </Button>
