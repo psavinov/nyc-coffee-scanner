@@ -142,11 +142,12 @@ function MenuContent({ onLeave }: { onLeave: () => void }) {
                 <LanguageSelect />
                 <ThemeSelect />
               </Group>
-              <Group gap="xs">
-                <Button variant="default" size="sm" onClick={() => openDialog('blocks')}>
+              {/* Two equal columns, the same as the language and the theme above. */}
+              <Group grow>
+                <Button variant="default" size="sm" px={4} onClick={() => openDialog('blocks')}>
                   {t('blocks.open')}
                 </Button>
-                <Button variant="default" size="sm" onClick={() => openDialog('notes')}>
+                <Button variant="default" size="sm" px={4} onClick={() => openDialog('notes')}>
                   {t('notes.mine')}
                 </Button>
               </Group>
