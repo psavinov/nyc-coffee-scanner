@@ -8,13 +8,13 @@ import { parseArgs } from 'node:util';
 import type {
   Block,
   BlocksFile,
-  IncomeFile,
   LocationsFile,
   MetaFile,
   NeighbourhoodsFile,
   Place,
   PlaceIdsFile,
   PlacesFile,
+  StatsFile,
   WebsitesFile,
 } from '../src/data/types.ts';
 import { needsLocation } from './find-locations.ts';
@@ -76,7 +76,6 @@ export function build(source: string, folder: string, acceptNew: boolean, log = 
   const locations = readData<LocationsFile>(folder, 'locations', 'locations', {});
   const automatic = readData<WebsitesFile>(folder, 'websites', 'websites', {});
   const manual = readData<WebsitesFile>(folder, 'websites', 'websites.manual', {});
-  const income = readData<IncomeFile>(folder, 'income', 'income', {});
   const before = readData<PlacesFile>(folder, 'places', 'places', []);
 
   const name = (p: { name: string; address: string | null }) =>
@@ -118,7 +117,6 @@ export function build(source: string, folder: string, acceptNew: boolean, log = 
     streets: b.streets,
     neighbourhoodId: findNeighbourhood(b, neighbourhoods),
     areaM2: b.areaM2,
-    medianIncome: income[b.id] ?? null,
     centre: b.centre,
     corners: b.corners,
     subway: b.subway,
@@ -126,8 +124,6 @@ export function build(source: string, folder: string, acceptNew: boolean, log = 
     offices: b.offices,
     shopping: b.shopping,
   }));
-  const unknown = blocks.filter((b) => income[b.id] === undefined).length;
-  if (unknown) log(`${unknown} blocks are not in income.json. Run data:income, then build again`);
   const places: Place[] = loaded.map((p) => {
     const at = locations[p.id] ?? p;
     return {
@@ -179,7 +175,7 @@ export function verifyFolder(folder: string, log = console.log): void {
   readData(folder, 'websites');
   readData(folder, 'websites', 'websites.manual');
   const blocks = readData<BlocksFile>(folder, 'blocks');
-  const income = readData<IncomeFile>(folder, 'income');
+  const stats = readData<StatsFile>(folder, 'stats');
   fail([
     ...verify(
       blocks,
@@ -187,9 +183,7 @@ export function verifyFolder(folder: string, log = console.log): void {
       readData<NeighbourhoodsFile>(folder, 'neighbourhoods'),
       readData<MetaFile>(folder, 'meta'),
     ),
-    ...blocks
-      .filter((b) => b.medianIncome !== income[b.id])
-      .map((b) => `${b.id}: the income differs from income.json`),
+    ...blocks.filter((b) => !stats[b.id]).map((b) => `${b.id}: not in stats.json. Run data:stats`),
     ...places.filter((p) => !registry.has(p.id)).map((p) => `${p.id}: not in place-ids.json`),
   ]);
   log(`${places.length} places are correct`);

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { features, openApp } from '../../tests/app.tsx';
 import { useStore } from '../state/store.ts';
@@ -69,22 +69,35 @@ test('"no coffee places at all" is the first highlight', async () => {
   expect(screen.getByText('238 blocks found')).toBeInTheDocument();
 });
 
-test('blocks are filtered by income ranges that can be combined', async () => {
+test('socio-economic filters are in a closed group and can be combined', async () => {
   const { user } = await openApp();
-  const group = screen.getByRole('group', { name: 'Household income' });
-  const names = within(group)
-    .getAllByRole('checkbox')
-    .map((x) => x.closest('.mantine-Checkbox-root')!.textContent);
-  expect(names).toHaveLength(6);
-  expect(names[0]).toBe('Under $50K');
-  expect(names[4]).toBe('$200K or more');
-  await user.click(within(group).getByRole('checkbox', { name: 'Under $50K' }));
+  const group = screen.getByRole('button', { name: 'Socio-economic filters' });
+  expect(group).toHaveAttribute('aria-expanded', 'false');
+  await user.click(group);
+  const income = await screen.findByRole('button', { name: 'Household income' });
+  expect(income).toHaveAttribute('aria-expanded', 'false');
+  await user.click(income);
+  await user.click(await screen.findByRole('checkbox', { name: 'Under $50K' }));
   expect(features('blocks')).toHaveLength(166);
   expect(screen.getByText('166 blocks found')).toBeInTheDocument();
-  await user.click(within(group).getByRole('checkbox', { name: 'No data' }));
-  expect(features('blocks')).toHaveLength(289);
-  await user.click(screen.getByRole('button', { name: 'Clear all filters (2)' }));
+  expect(income).toHaveTextContent('Household incomeUnder $50K');
+  expect(group).toHaveTextContent('Socio-economic filters (1)');
+
+  await user.click(screen.getByRole('button', { name: 'Subway riders' }));
+  await user.click(await screen.findByRole('checkbox', { name: 'No station nearby' }));
+  await user.click(screen.getByRole('checkbox', { name: '50,000 or more' }));
+  expect(features('blocks').length).toBeLessThan(166);
+  await user.click(screen.getByRole('button', { name: 'Clear all filters (3)' }));
   expect(features('blocks')).toHaveLength(1184);
+  expect(income).toHaveTextContent(/^Household income$/);
+});
+
+test('chosen socio-economic filters are open when the menu opens again', async () => {
+  const { user } = await openApp();
+  act(() => useStore.getState().setStat('vacancy', ['0']));
+  await user.click(screen.getByRole('button', { name: 'Close menu' }));
+  await user.click(screen.getByRole('button', { name: 'Open menu' }));
+  expect(screen.getByRole('checkbox', { name: 'None empty' })).toBeChecked();
 });
 
 test('says when no block matches', async () => {

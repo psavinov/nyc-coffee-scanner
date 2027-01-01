@@ -11,7 +11,7 @@ export type SchemaName =
   | 'place-ids'
   | 'websites'
   | 'locations'
-  | 'income';
+  | 'stats';
 
 const SCHEMAS = new URL('../../data/schema/', import.meta.url);
 const ajv = new Ajv2020({ allErrors: false, allowUnionTypes: true });

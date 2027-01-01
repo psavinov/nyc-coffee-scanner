@@ -14,6 +14,7 @@ export async function generateTypes(schemaFolder: string): Promise<string> {
 export type Place = PlacesFile[number];
 export type Block = BlocksFile[number];
 export type Neighbourhood = NeighbourhoodsFile[number];
+export type BlockStats = StatsFile[string];
 export type Chain = ChainsFile[number];
 export type PlaceIdEntry = PlaceIdsFile[number];
 export type WebsiteEntry = WebsitesFile[string];

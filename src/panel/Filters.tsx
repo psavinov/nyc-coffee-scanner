@@ -1,4 +1,5 @@
 import {
+  Accordion,
   Button,
   Checkbox,
   Group,
@@ -11,12 +12,13 @@ import {
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PlaceType } from '../data/types.ts';
-import { formatArea, formatMoneyRange, formatMoneyShort, formatNumber } from '../i18n/format.ts';
-import { INCOME_LIMITS, INCOME_RANGES, viewBlocks, type IncomeRange } from '../logic/blocks.ts';
+import { formatArea, formatNumber, formatStat } from '../i18n/format.ts';
+import { viewBlocks } from '../logic/blocks.ts';
+import { rangesOf, STAT_NAMES, STATS, type StatName, type StatRange } from '../logic/stats.ts';
 import { normalise } from '../logic/text.ts';
 import { PlaceIcon } from '../place/PlaceIcon.tsx';
 import { useModel } from '../state/context.ts';
-import { countFilters, HIGHLIGHTS, PLACE_TYPES, useStore } from '../state/store.ts';
+import { countFilters, countStats, HIGHLIGHTS, PLACE_TYPES, useStore } from '../state/store.ts';
 
 export function TypeFilter() {
   const { t } = useTranslation();
@@ -89,29 +91,19 @@ export function NeighbourhoodFilter() {
 }
 
 /** Fixed ranges and not a slider: easy to tap, to use with a keyboard and to combine. */
-export function IncomeFilter() {
+function StatFilter({ name, label }: { name: StatName; label: (range: StatRange) => string }) {
   const { t } = useTranslation();
-  const language = useStore((s) => s.language);
-  const value = useStore((s) => s.filters.incomes);
-  const setIncomes = useStore((s) => s.setIncomes);
-  const label = (range: IncomeRange) => {
-    if (range === 'unknown') return t('income.unknown');
-    const min = INCOME_LIMITS[Number(range)]!;
-    const max = INCOME_LIMITS[Number(range) + 1];
-    if (!max) return t('income.more', { min: formatMoneyShort(min, language) });
-    return min
-      ? formatMoneyRange(min, max, language)
-      : t('income.under', { max: formatMoneyShort(max, language) });
-  };
+  const value = useStore((s) => s.filters.stats[name]);
+  const setStat = useStore((s) => s.setStat);
   return (
     <Checkbox.Group
-      label={t('filters.income')}
-      description={t('filters.incomeHint')}
-      value={value}
-      onChange={(v) => setIncomes(v as IncomeRange[])}
+      aria-label={t(`stat.${name}`)}
+      description={t(`statHint.${name}`)}
+      value={[...(value ?? [])]}
+      onChange={(v) => setStat(name, v as StatRange[])}
     >
       <SimpleGrid cols={2} spacing="xs" verticalSpacing="xs" mt={8}>
-        {INCOME_RANGES.map((range) => (
+        {rangesOf(name).map((range) => (
           <Checkbox key={range} value={range} label={label(range)} />
         ))}
       </SimpleGrid>
@@ -119,20 +111,83 @@ export function IncomeFilter() {
   );
 }
 
-export function HighlightSwitches() {
+/** One closed group, and in it one closed part for each figure that shows what is chosen. */
+export function StatFilters() {
+  const { t } = useTranslation();
+  const language = useStore((s) => s.language);
+  const chosen = useStore((s) => s.filters.stats);
+  const count = countStats(chosen);
+  const label = (name: StatName, range: StatRange) => {
+    if (range === 'unknown') return t('range.unknown');
+    const { limits, hasZero } = STATS[name];
+    const i = Number(range);
+    if (hasZero && !i) return t(`statZero.${name as 'riders' | 'vacancy'}`);
+    const [min, max] = [limits[i]!, limits[i + 1]];
+    if (!max) return t('range.more', { min: formatStat(name, language, min) });
+    return i > (hasZero ? 1 : 0)
+      ? formatStat(name, language, min, max)
+      : t('range.under', { max: formatStat(name, language, max) });
+  };
+  return (
+    <Accordion
+      className="stats"
+      order={3}
+      // After the menu was closed on a phone, chosen filters are visible again.
+      defaultValue={count ? 'stats' : null}
+    >
+      <Accordion.Item value="stats">
+        <Accordion.Control>
+          {t('filters.stats')}
+          {count > 0 && ` (${count})`}
+        </Accordion.Control>
+        <Accordion.Panel>
+          <Accordion className="stats" multiple order={4} defaultValue={Object.keys(chosen)}>
+            {STAT_NAMES.map((name) => (
+              <Accordion.Item key={name} value={name}>
+                <Accordion.Control>
+                  {t(`stat.${name}`)}
+                  {chosen[name] && (
+                    <Text span display="block" size="xs" c="var(--muted)">
+                      {chosen[name].map((range) => label(name, range)).join(', ')}
+                    </Text>
+                  )}
+                </Accordion.Control>
+                <Accordion.Panel>
+                  <StatFilter name={name} label={(range) => label(name, range)} />
+                </Accordion.Panel>
+              </Accordion.Item>
+            ))}
+          </Accordion>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+  );
+}
+
+/** How many blocks are left. Announced by screen readers. */
+export function FoundBlocks() {
   const { t } = useTranslation();
   const model = useModel();
-  const language = useStore((s) => s.language);
   const filters = useStore((s) => s.filters);
-  const toggle = useStore((s) => s.toggleHighlight);
-  const { highlights, incomes } = filters;
   const found = useMemo(
     () =>
-      highlights.length || incomes.length
+      filters.highlights.length || countStats(filters.stats)
         ? viewBlocks(model, filters).filter((v) => v.highlighted !== false).length
         : null,
-    [model, filters, highlights, incomes],
+    [model, filters],
   );
+  return (
+    <Text size="sm" fw={600} role="status">
+      {found === null ? '' : found ? t('filters.found', { count: found }) : t('filters.none')}
+    </Text>
+  );
+}
+
+export function HighlightSwitches() {
+  const { t } = useTranslation();
+  const language = useStore((s) => s.language);
+  const highlights = useStore((s) => s.filters.highlights);
+  const toggle = useStore((s) => s.toggleHighlight);
   return (
     <fieldset className="group">
       <legend>{t('filters.highlight')}</legend>
@@ -151,9 +206,6 @@ export function HighlightSwitches() {
           />
         ))}
       </Stack>
-      <Text size="sm" fw={600} mt="xs" role="status" mih={22}>
-        {found === null ? '' : found ? t('filters.found', { count: found }) : t('filters.none')}
-      </Text>
     </fieldset>
   );
 }

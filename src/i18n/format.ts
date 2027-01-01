@@ -1,3 +1,4 @@
+import type { StatName } from '../logic/stats.ts';
 import type { Language } from '../state/store.ts';
 
 const LOCALES: Record<Language, string> = { en: 'en-US', ru: 'ru-RU', es: 'es-US' };
@@ -27,20 +28,33 @@ export function formatUpdate(iso: string, language: Language): string {
 export const formatNumber = (value: number, language: Language) =>
   new Intl.NumberFormat(LOCALES[language]).format(value);
 
-/** Dollars; `compact` is for ranges: $50K. */
-const money = (language: Language, compact = false) =>
-  new Intl.NumberFormat(LOCALES[language], {
-    style: 'currency',
-    currency: 'USD',
-    currencyDisplay: 'narrowSymbol',
-    maximumFractionDigits: 0,
-    ...(compact ? { notation: 'compact' } : {}),
-  });
-export const formatMoney = (value: number, language: Language) => money(language).format(value);
-export const formatMoneyShort = (value: number, language: Language) =>
-  money(language, true).format(value);
-export const formatMoneyRange = (min: number, max: number, language: Language) =>
-  money(language, true).formatRange(min, max);
+const MONEY: Intl.NumberFormatOptions = {
+  style: 'currency',
+  currency: 'USD',
+  currencyDisplay: 'narrowSymbol',
+  maximumFractionDigits: 0,
+};
+export const formatMoney = (value: number, language: Language) =>
+  new Intl.NumberFormat(LOCALES[language], MONEY).format(value);
+export const formatPercent = (value: number, language: Language) =>
+  new Intl.NumberFormat(LOCALES[language], { style: 'percent' }).format(value / 100);
+
+/** One limit or a range of a social or economic figure, as short as possible: $50–100K. */
+export function formatStat(name: StatName, language: Language, min: number, max = min): string {
+  const isPercent = name === 'vacancy';
+  const format = new Intl.NumberFormat(
+    LOCALES[language],
+    isPercent
+      ? { style: 'percent' }
+      : name === 'income' || name === 'condo'
+        ? { ...MONEY, notation: 'compact' }
+        : name === 'rent'
+          ? MONEY
+          : {},
+  );
+  const [from, to] = isPercent ? [min / 100, max / 100] : [min, max];
+  return min === max ? format.format(from) : format.formatRange(from, to);
+}
 
 /** Square metres, and square feet for English. */
 export function formatArea(m2: number, language: Language): string {

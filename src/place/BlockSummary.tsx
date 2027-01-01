@@ -1,10 +1,11 @@
 import { Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import type { Block } from '../data/types.ts';
-import { formatArea, formatMoney } from '../i18n/format.ts';
-import { INCOME_TOP, placesOf } from '../logic/blocks.ts';
+import { formatArea } from '../i18n/format.ts';
+import { placesOf } from '../logic/blocks.ts';
 import { useModel } from '../state/context.ts';
 import { PLACE_TYPES, useStore } from '../state/store.ts';
+import { BlockStats } from './BlockStats.tsx';
 import { blockTitle } from './links.ts';
 import { PlaceIcon } from './PlaceIcon.tsx';
 import { SidePanel } from './SidePanel.tsx';
@@ -25,19 +26,7 @@ export function BlockSummary({ block, isPhone }: { block: Block; isPhone: boolea
     items.map((b) =>
       [b.name, b.address, b.areaM2 && formatArea(b.areaM2, language)].filter(Boolean).join(', '),
     );
-  const income = block.medianIncome;
-  const money = income && formatMoney(income, language);
   const facts: [string, string[]][] = [
-    [
-      t('block.income'),
-      [
-        !money
-          ? t('income.unknown')
-          : income >= INCOME_TOP
-            ? t('income.more', { min: money })
-            : t('income.about', { value: money }),
-      ],
-    ],
     [
       t('block.subway'),
       [
@@ -99,6 +88,7 @@ export function BlockSummary({ block, isPhone }: { block: Block; isPhone: boolea
             </div>
           ))}
         </dl>
+        <BlockStats blockId={block.id} />
       </Stack>
     </SidePanel>
   );

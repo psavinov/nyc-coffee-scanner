@@ -6,9 +6,9 @@ import {
   formatArea,
   formatDateTime,
   formatMoney,
-  formatMoneyRange,
-  formatMoneyShort,
   formatNumber,
+  formatPercent,
+  formatStat,
   formatUpdate,
 } from './format.ts';
 import { applyLanguage, i18n } from './index.ts';
@@ -95,9 +95,17 @@ test('dates, numbers and areas', () => {
   expect(formatArea(9300, 'es')).toMatch(/m²$/);
   expect(formatMoney(142_000, 'en')).toBe('$142,000');
   expect(formatMoney(142_000, 'ru')).toMatch(/142.000.\$/);
-  expect(formatMoneyShort(50_000, 'en')).toBe('$50K');
-  expect(formatMoneyRange(50_000, 100_000, 'en')).toMatch(/50.*100K/);
-  expect(formatMoneyRange(50_000, 100_000, 'ru')).toMatch(/50–100.тыс\..\$/);
+  expect(formatPercent(15, 'en')).toBe('15%');
+});
+
+test('limits and ranges of the socio-economic figures are short', () => {
+  expect(formatStat('income', 'en', 50_000)).toBe('$50K');
+  expect(formatStat('income', 'en', 50_000, 100_000)).toMatch(/^\$50.*100K$/);
+  expect(formatStat('condo', 'ru', 12_000, 16_000)).toMatch(/^12–16.тыс\..\$$/);
+  expect(formatStat('rent', 'en', 1500, 2500)).toMatch(/^\$1,500.*2,500$/);
+  expect(formatStat('jobs', 'en', 1000, 3000)).toBe('1,000–3,000');
+  expect(formatStat('age', 'en', 35, 40)).toBe('35–40');
+  expect(formatStat('vacancy', 'en', 10, 20)).toMatch(/^10.*20%$/);
 });
 
 test('components contain no plain text', () => {

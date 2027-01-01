@@ -10,10 +10,6 @@ export type BlocksFile = {
   };
   neighbourhoodId: string;
   areaM2: number;
-  /**
-   * Median household income in dollars a year: an estimate from the census tracts of the block. 250000 means this or more.
-   */
-  medianIncome: number | null;
   centre: {
     lat: number;
     lon: number;
@@ -64,14 +60,6 @@ export type ChainsFile = {
   aliases: string[];
   website: string;
 }[];
-
-
-/**
- * Median household income by block id, in dollars a year. Null: too few homes or no census value.
- */
-export interface IncomeFile {
-  [k: string]: number | null;
-}
 
 
 export interface LocationsFile {
@@ -151,6 +139,55 @@ export type PlacesFile = {
 }[];
 
 
+/**
+ * Social and economic figures by block id. Null: not enough data for the block.
+ */
+export interface StatsFile {
+  [k: string]: {
+    /**
+     * Median household income, dollars a year, estimated from census tracts. 250000 means this or more.
+     */
+    income: number | null;
+    /**
+     * Median rent with utilities, dollars a month, estimated from census tracts. 3500 means this or more.
+     */
+    rent: number | null;
+    /**
+     * Median price of condominiums sold in the last three years, dollars per square metre.
+     */
+    condo: number | null;
+    /**
+     * People living in the block, 2020 census.
+     */
+    residents: number;
+    /**
+     * Median age, estimated from census tracts.
+     */
+    age: number | null;
+    /**
+     * Jobs at employers in the block.
+     */
+    jobs: number;
+    /**
+     * People who enter the subway stations with an exit near the block, on an average day from Tuesday to Thursday.
+     */
+    riders: number;
+    /**
+     * Registered storefronts with a known state.
+     */
+    storefronts: number;
+    /**
+     * Empty storefronts in percent.
+     */
+    vacancy: number | null;
+    /**
+     * People counted by the city on a street at the block on a weekday from 4 to 7 p.m.
+     */
+    pedestrians: number | null;
+  };
+}
+
+
 export interface WebsitesFile {
   [k: string]: {
     url: string | null;
@@ -163,6 +200,7 @@ export interface WebsitesFile {
 export type Place = PlacesFile[number];
 export type Block = BlocksFile[number];
 export type Neighbourhood = NeighbourhoodsFile[number];
+export type BlockStats = StatsFile[string];
 export type Chain = ChainsFile[number];
 export type PlaceIdEntry = PlaceIdsFile[number];
 export type WebsiteEntry = WebsitesFile[string];

@@ -83,18 +83,46 @@ test('the block summary shows transport, buildings and places', async () => {
   expect(screen.getByRole('dialog')).toHaveTextContent('Subway exits');
 });
 
-test.each([
-  [142_000, 'About $142,000 a year'],
-  [250_000, '$250,000 or more'],
-  [null, 'No data'],
-])('the block summary shows an income of %s', async (income, text) => {
-  const block = model.blocks[0]!;
-  const old = block.medianIncome;
-  block.medianIncome = income;
+test('the block summary shows socio-economic figures', async () => {
+  const { id } = model.blocks[0]!;
+  const old = model.stats[id]!;
+  model.stats[id] = {
+    income: 142_000,
+    rent: 3500,
+    condo: 20_000,
+    residents: 1335,
+    age: null,
+    jobs: 448,
+    riders: 13_600,
+    storefronts: 40,
+    vacancy: 15,
+    pedestrians: 5432,
+  };
   await openApp();
-  act(() => useStore.getState().openBlock(block.id));
-  expect(screen.getByRole('dialog')).toHaveTextContent(`Median household income${text}`);
-  block.medianIncome = old;
+  act(() => useStore.getState().openBlock(id));
+  const panel = screen.getByRole('dialog');
+  for (const text of [
+    'Household incomeAbout $142,000 a year',
+    'Apartment rent$3,500 or more',
+    'Condo price per m²$20,000 ($1,858 per sq ft)',
+    'Residents1,335',
+    'Median ageNo data',
+    'Jobs448',
+    'Subway ridersAbout 13,600 on a weekday',
+    'Empty storefronts15% of 40',
+    'Pedestrians counted5,432 on a weekday from 4 to 7 p.m.',
+  ])
+    expect(panel).toHaveTextContent(text);
+  model.stats[id] = old;
+});
+
+test('a block without a station and pedestrian counts says so', async () => {
+  const [id] = Object.entries(model.stats).find(([, s]) => !s.riders && s.pedestrians === null)!;
+  await openApp();
+  act(() => useStore.getState().openBlock(id));
+  const panel = screen.getByRole('dialog');
+  expect(panel).toHaveTextContent('Subway ridersNo station nearby');
+  expect(panel).not.toHaveTextContent('Pedestrians counted');
 });
 
 test('an empty block says so', async () => {

@@ -8,5 +8,6 @@ export const files: DataFiles = {
   places: read('places'),
   neighbourhoods: read('neighbourhoods'),
   meta: read('meta'),
+  stats: read('stats'),
 };
 export const realModel = createModel(files);

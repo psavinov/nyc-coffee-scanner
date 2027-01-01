@@ -32,6 +32,10 @@ for (const theme of ['light', 'dark'] as const)
       await check(page, 'start');
       await openMenu(page);
       await page.getByRole('switch').nth(1).click();
+      const stats = page.locator('.stats button');
+      await stats.first().click();
+      for (let i = 1; i < 9; i++) await stats.nth(i).click();
+      await page.locator('.stats input').first().click();
       await check(page, 'menu');
       const windows = page
         .locator('.menu .mantine-Button-root:not([disabled])')

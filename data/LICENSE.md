@@ -11,7 +11,9 @@ Contains information from:
 - New York City Department of Health and Mental Hygiene, restaurant permits and inspections (NYC Open Data)
 - New York City Department of City Planning, PLUTO
 - New York State Department of Agriculture and Markets, retail food stores
-- United States Census Bureau, American Community Survey and 2020 Census blocks
-- Metropolitan Transportation Authority, subway entrances and bus stops
+- United States Census Bureau, American Community Survey, 2020 Census and LEHD Origin-Destination Employment Statistics
+- New York City Department of Finance, property sales, tax roll and storefront registry
+- New York City Department of Transportation, pedestrian counts
+- Metropolitan Transportation Authority, subway entrances, subway ridership and bus stops
 
 The data comes without any guarantee.

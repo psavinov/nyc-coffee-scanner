@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { PlaceType } from '../data/types.ts';
-import { INCOME_RANGES, type IncomeRange } from '../logic/blocks.ts';
+import { rangesOf, type StatFilters, type StatName, type StatRange } from '../logic/stats.ts';
 import { stored } from './storage.ts';
 
 export type Highlight = 'noPlaces' | 'noSpecialty' | 'subway' | 'bus' | 'offices';
@@ -23,8 +23,8 @@ export interface Filters {
   types: PlaceType[];
   /** An empty list means all neighbourhoods. */
   neighbourhoods: string[];
-  /** An empty list means all incomes. */
-  incomes: IncomeRange[];
+  /** Ranges by social or economic figure. */
+  stats: StatFilters;
   highlights: Highlight[];
 }
 
@@ -47,7 +47,7 @@ interface State {
   dialog: Dialog | null;
   setTypes(types: PlaceType[]): void;
   setNeighbourhoods(ids: string[]): void;
-  setIncomes(incomes: IncomeRange[]): void;
+  setStat(name: StatName, ranges: StatRange[]): void;
   toggleHighlight(highlight: Highlight): void;
   clearFilters(): void;
   setLanguage(language: Language): void;
@@ -64,7 +64,7 @@ interface State {
 export const NO_FILTERS: Filters = {
   types: [],
   neighbourhoods: [],
-  incomes: [],
+  stats: {},
   highlights: [],
 };
 
@@ -108,7 +108,11 @@ export const useStore = create<State>()((set, get) => {
     ...initialState(),
     setTypes: (types) => filter({ types: PLACE_TYPES.filter((t) => types.includes(t)) }),
     setNeighbourhoods: (neighbourhoods) => filter({ neighbourhoods }),
-    setIncomes: (incomes) => filter({ incomes: INCOME_RANGES.filter((r) => incomes.includes(r)) }),
+    setStat: (name, ranges) => {
+      const { [name]: _old, ...others } = get().filters.stats;
+      const chosen = rangesOf(name).filter((r) => ranges.includes(r));
+      filter({ stats: chosen.length ? { ...others, [name]: chosen } : others });
+    },
     toggleHighlight: (h) => {
       const { highlights } = get().filters;
       filter({
@@ -130,6 +134,9 @@ export const useStore = create<State>()((set, get) => {
   };
 });
 
+/** The number of chosen ranges of all social and economic figures. */
+export const countStats = (stats: StatFilters) => Object.values(stats).flat().length;
+
 /** The number of chosen filter values. */
 export const countFilters = (f: Filters) =>
-  f.types.length + f.neighbourhoods.length + f.incomes.length + f.highlights.length;
+  f.types.length + f.neighbourhoods.length + countStats(f.stats) + f.highlights.length;

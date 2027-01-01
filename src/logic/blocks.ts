@@ -1,26 +1,14 @@
 /** Counting places, colour ranges and filters. No interface and no map here. */
 import type { Model } from '../data/model.ts';
 import type { Block, Place, PlaceType } from '../data/types.ts';
+import { matchesStats, type StatFilters } from './stats.ts';
 
 export type HighlightName = 'noPlaces' | 'noSpecialty' | 'subway' | 'bus' | 'offices';
-
-/** Lower limits of the income ranges in dollars a year. Wide, because the census gives only estimates. */
-export const INCOME_LIMITS = [0, 50_000, 100_000, 150_000, 200_000] as const;
-/** The census does not publish exact values above this. */
-export const INCOME_TOP = 250_000;
-/** The number of a range, or "unknown" for blocks with too few homes. */
-export type IncomeRange = '0' | '1' | '2' | '3' | '4' | 'unknown';
-export const INCOME_RANGES: readonly IncomeRange[] = ['0', '1', '2', '3', '4', 'unknown'];
-
-export const incomeRangeOf = (income: number | null): IncomeRange =>
-  income === null
-    ? 'unknown'
-    : INCOME_RANGES[INCOME_LIMITS.findLastIndex((limit) => income >= limit)]!;
 
 export interface BlockFilters {
   types: readonly PlaceType[];
   neighbourhoods: readonly string[];
-  incomes: readonly IncomeRange[];
+  stats: StatFilters;
   highlights: readonly HighlightName[];
 }
 
@@ -51,10 +39,10 @@ const CONDITIONS: Record<HighlightName, (model: Model, block: Block) => boolean>
 export const isHighlighted = (model: Model, block: Block, highlights: readonly HighlightName[]) =>
   highlights.every((h) => CONDITIONS[h](model, block));
 
-const isChosen = (filters: BlockFilters, b: Block | undefined) =>
+const isChosen = (model: Model, filters: BlockFilters, b: Block | undefined) =>
   b !== undefined &&
   (!filters.neighbourhoods.length || filters.neighbourhoods.includes(b.neighbourhoodId)) &&
-  (!filters.incomes.length || filters.incomes.includes(incomeRangeOf(b.medianIncome)));
+  matchesStats(filters.stats, model.stats[b.id]);
 
 export interface BlockView {
   block: Block;
@@ -69,7 +57,7 @@ export interface BlockView {
 
 export function viewBlocks(model: Model, filters: BlockFilters): BlockView[] {
   return model.blocks
-    .filter((b) => isChosen(filters, b))
+    .filter((b) => isChosen(model, filters, b))
     .map((block) => {
       const places = placesOf(model, block.id, filters.types);
       return {
@@ -85,7 +73,7 @@ export function viewBlocks(model: Model, filters: BlockFilters): BlockView[] {
 }
 
 export const isVisible = (model: Model, filters: BlockFilters, place: Place) =>
-  isType(filters.types, place) && isChosen(filters, model.blockById.get(place.blockId));
+  isType(filters.types, place) && isChosen(model, filters, model.blockById.get(place.blockId));
 
 export const visiblePlaces = (model: Model, filters: BlockFilters): Place[] =>
   model.places.filter((p) => isVisible(model, filters, p));

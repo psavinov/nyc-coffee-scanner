@@ -8,9 +8,10 @@ import { useStore } from '../state/store.ts';
 import { useEscape } from '../ui/useEscape.ts';
 import {
   ClearFilters,
+  FoundBlocks,
   HighlightSwitches,
-  IncomeFilter,
   NeighbourhoodFilter,
+  StatFilters,
   TypeFilter,
 } from './Filters.tsx';
 import { Search } from './Search.tsx';
@@ -135,8 +136,9 @@ function MenuContent({ onLeave }: { onLeave: () => void }) {
             <Stack gap="md">
               <TypeFilter />
               <NeighbourhoodFilter />
-              <IncomeFilter />
               <HighlightSwitches />
+              <StatFilters />
+              <FoundBlocks />
             </Stack>
           </section>
           <section aria-labelledby="tools-title">

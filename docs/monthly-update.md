@@ -42,15 +42,23 @@
 
    Some tests contain totals of the real data (for example 1184 blocks or 296 specialty shops). Update them when the change is correct.
 
-## Income, once a year
-
-The US Census Bureau publishes a new five-year survey every December or January. Then change `YEAR` in `scripts/find-income.ts` and the years in the texts `sources.acs`, and run
+## Socio-economic figures
 
 ```sh
-npm run data:income
+npm run data:stats
 ```
 
-and build again (step 2). Do the same without changing the year when blocks are added or get another shape.
+It takes about half a minute and writes `data/stats.json` and the update date. Run it after blocks were added or got another shape, and when a source has a newer period. The periods are in `PERIODS` in `scripts/find-stats.ts`; change the years in the texts `sources.*` together with them.
+
+| Figure                  | Source                                       | New data                 |
+| ----------------------- | -------------------------------------------- | ------------------------ |
+| Income, rent, age       | Census, American Community Survey            | December or January      |
+| Residents               | Census 2020                                  | after the census of 2030 |
+| Jobs                    | Census, LODES                                | once a year              |
+| Empty storefronts       | City, Storefronts Reported Vacant or Not     | once a year              |
+| Condo prices            | City, rolling and annualized sales, tax roll | every month              |
+| Subway riders           | MTA, hourly ridership                        | every week               |
+| Pedestrians (50 blocks) | City, bi-annual counts                       | May and October          |
 
 Hotels are not collected: remove them from the block files before the import.
 

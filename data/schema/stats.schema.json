@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StatsFile",
+  "description": "Social and economic figures by block id. Null: not enough data for the block.",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^[A-Za-z0-9-]+(_[A-Za-z0-9-]+){2,4}$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "income",
+      "rent",
+      "condo",
+      "residents",
+      "age",
+      "jobs",
+      "riders",
+      "storefronts",
+      "vacancy",
+      "pedestrians"
+    ],
+    "properties": {
+      "income": {
+        "description": "Median household income, dollars a year, estimated from census tracts. 250000 means this or more.",
+        "anyOf": [{ "type": "integer", "minimum": 1000, "maximum": 250000 }, { "type": "null" }]
+      },
+      "rent": {
+        "description": "Median rent with utilities, dollars a month, estimated from census tracts. 3500 means this or more.",
+        "anyOf": [{ "type": "integer", "minimum": 100, "maximum": 3500 }, { "type": "null" }]
+      },
+      "condo": {
+        "description": "Median price of condominiums sold in the last three years, dollars per square metre.",
+        "anyOf": [{ "type": "integer", "minimum": 1000, "maximum": 300000 }, { "type": "null" }]
+      },
+      "residents": {
+        "description": "People living in the block, 2020 census.",
+        "type": "integer",
+        "minimum": 0
+      },
+      "age": {
+        "description": "Median age, estimated from census tracts.",
+        "anyOf": [{ "type": "integer", "minimum": 10, "maximum": 100 }, { "type": "null" }]
+      },
+      "jobs": { "description": "Jobs at employers in the block.", "type": "integer", "minimum": 0 },
+      "riders": {
+        "description": "People who enter the subway stations with an exit near the block, on an average day from Tuesday to Thursday.",
+        "type": "integer",
+        "minimum": 0
+      },
+      "storefronts": {
+        "description": "Registered storefronts with a known state.",
+        "type": "integer",
+        "minimum": 0
+      },
+      "vacancy": {
+        "description": "Empty storefronts in percent.",
+        "anyOf": [{ "type": "integer", "minimum": 0, "maximum": 100 }, { "type": "null" }]
+      },
+      "pedestrians": {
+        "description": "People counted by the city on a street at the block on a weekday from 4 to 7 p.m.",
+        "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }]
+      }
+    }
+  }
+}

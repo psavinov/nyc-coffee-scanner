@@ -4,8 +4,22 @@ import { formatUpdate } from '../i18n/format.ts';
 import { useModel } from '../state/context.ts';
 import { useStore } from '../state/store.ts';
 
-const TEXTS = ['area', 'specialty', 'other', 'excluded', 'income'] as const;
-const USED = ['doh', 'nys', 'osm', 'google', 'overture', 'mta', 'pluto', 'acs'] as const;
+const TEXTS = ['area', 'specialty', 'other', 'excluded', 'stats'] as const;
+const USED = [
+  'doh',
+  'nys',
+  'osm',
+  'google',
+  'overture',
+  'mta',
+  'pluto',
+  'acs',
+  'census',
+  'jobs',
+  'storefronts',
+  'sales',
+  'pedestrians',
+] as const;
 
 export function Sources() {
   const { t } = useTranslation();

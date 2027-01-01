@@ -38,13 +38,22 @@ beforeEach(() => {
   cpSync('data/chains.json', join(data, 'chains.json'));
 });
 
-/** The same income for all blocks of the fixtures. */
-const writeIncome = (income: number | null) => {
-  const ids = (JSON.parse(read('blocks.json')) as BlocksFile).map((b) => b.id);
-  writeFileSync(
-    join(data, 'income.json'),
-    JSON.stringify(Object.fromEntries(ids.map((id) => [id, income]))),
-  );
+const writeStats = () => {
+  const stats = {
+    income: null,
+    rent: null,
+    condo: null,
+    residents: 0,
+    age: null,
+    jobs: 0,
+    riders: 0,
+    storefronts: 0,
+    vacancy: null,
+    pedestrians: null,
+  };
+  const blocks = JSON.parse(read('blocks.json')) as BlocksFile;
+  const all = Object.fromEntries(blocks.map((b) => [b.id, stats]));
+  writeFileSync(join(data, 'stats.json'), JSON.stringify(all));
 };
 
 const change = (file: string, from: string, to: string) => {
@@ -75,8 +84,10 @@ describe('with positions', () => {
     expect(meta().totals).toEqual({ blocks: 7, places: 31, specialty: 2, regular: 11, other: 18 });
     writeFileSync(join(data, 'websites.json'), '{}');
     writeFileSync(join(data, 'websites.manual.json'), '{}');
-    writeIncome(null);
+    writeStats();
     verifyFolder(data, log);
+    writeFileSync(join(data, 'stats.json'), '{}');
+    expect(() => verifyFolder(data, log)).toThrow(/not in stats\.json/);
   });
 
   test('a second run changes no file, not even the date', () => {
@@ -86,19 +97,6 @@ describe('with positions', () => {
     vi.useRealTimers();
     expect(['meta.json', 'places.json', 'blocks.json', 'place-ids.json'].map(read)).toEqual(before);
     expect(output()).toContain('Nothing changed');
-  });
-
-  test('takes the income from its own file, and verify compares both', () => {
-    expect(output()).toContain('7 blocks are not in income.json');
-    expect(read('blocks.json')).toContain('"medianIncome":null');
-    writeIncome(120_000);
-    for (const f of ['websites', 'websites.manual']) writeFileSync(join(data, `${f}.json`), '{}');
-    expect(() => verifyFolder(data, log)).toThrow(/the income differs from income\.json/);
-    log.mockClear();
-    build(source, data, false, log);
-    expect(output()).not.toContain('income.json');
-    expect(read('blocks.json')).toContain('"medianIncome":120000');
-    verifyFolder(data, log);
   });
 
   test('a manual website wins, and "not found" removes one', () => {
@@ -157,7 +155,7 @@ describe('with positions', () => {
 
   test('verify finds damaged files', () => {
     for (const f of ['websites', 'websites.manual']) writeFileSync(join(data, `${f}.json`), '{}');
-    writeIncome(null);
+    writeStats();
     const good = places();
     const check = (change: (p: PlacesFile) => void) => {
       const copy = structuredClone(good);

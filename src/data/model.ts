@@ -6,6 +6,7 @@ import type {
   NeighbourhoodsFile,
   Place,
   PlacesFile,
+  StatsFile,
 } from './types.ts';
 
 export interface DataFiles {
@@ -13,6 +14,7 @@ export interface DataFiles {
   places: PlacesFile;
   neighbourhoods: NeighbourhoodsFile;
   meta: MetaFile;
+  stats: StatsFile;
 }
 
 /** All data with lookups that are built once. */

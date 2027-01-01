@@ -13,7 +13,7 @@ export interface ParsedPlace {
   sources: Source[];
 }
 
-export type ParsedBlock = Omit<Block, 'neighbourhoodId' | 'medianIncome'> & {
+export type ParsedBlock = Omit<Block, 'neighbourhoodId'> & {
   places: ParsedPlace[];
   notes: string[];
 };

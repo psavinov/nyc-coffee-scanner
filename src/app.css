@@ -115,6 +115,26 @@ body,
   display: grid;
   gap: 12px;
 }
+.two-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stats .mantine-Accordion-control {
+  padding-inline: 0;
+}
+.stats .mantine-Accordion-content {
+  padding-inline: 0;
+}
+.stats .mantine-Accordion-label {
+  padding-block: 10px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+.stats .stats .mantine-Accordion-label {
+  font-weight: 400;
+}
+.stats .stats .mantine-Accordion-item:last-of-type {
+  border-bottom: 0;
+}
 .facts dt {
   font-size: var(--mantine-font-size-sm);
   color: var(--muted);
