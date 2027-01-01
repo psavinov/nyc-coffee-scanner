@@ -1,0 +1,58 @@
+import { beforeEach, expect, test } from 'vitest';
+import { PREFIX } from './storage.ts';
+import { countFilters, initialState, NO_FILTERS, useStore } from './store.ts';
+
+beforeEach(() => useStore.setState(initialState()));
+const s = () => useStore.getState();
+
+test('starts as requested: no filters, overlays shown, places hidden, English', () => {
+  expect(s().filters).toEqual({ types: [], neighbourhoods: [], highlights: [] });
+  expect(s()).toMatchObject({ showOverlays: true, showPlaces: false, language: 'en', theme: null });
+});
+
+test('highlights can be combined', () => {
+  s().toggleHighlight('bus');
+  s().toggleHighlight('noSpecialty');
+  expect(s().filters.highlights).toEqual(['noSpecialty', 'bus']);
+  s().toggleHighlight('bus');
+  expect(s().filters.highlights).toEqual(['noSpecialty']);
+});
+
+test('clearing resets only the filters', () => {
+  s().setTypes(['other', 'specialty']);
+  s().setNeighbourhoods(['chelsea']);
+  s().toggleHighlight('subway');
+  s().setLanguage('ru');
+  s().setTheme('dark');
+  s().setShowOverlays(false);
+  s().setShowPlaces(true);
+  expect(s().filters.types).toEqual(['specialty', 'other']);
+  expect(countFilters(s().filters)).toBe(4);
+  s().clearFilters();
+  expect(s().filters).toEqual(NO_FILTERS);
+  expect(s()).toMatchObject({
+    language: 'ru',
+    theme: 'dark',
+    showOverlays: false,
+    showPlaces: true,
+  });
+});
+
+test('language, theme and menu are remembered', () => {
+  s().setLanguage('es');
+  s().setTheme('dark');
+  s().setMenuOpen(false);
+  expect(initialState()).toMatchObject({ language: 'es', theme: 'dark', menuOpen: false });
+  window.localStorage.setItem(`${PREFIX}settings`, '{"version":1,"value":{"language":"xx"}}');
+  expect(initialState()).toMatchObject({ language: 'en', theme: null, menuOpen: true });
+});
+
+test('only one thing is open at a time', () => {
+  s().openPlace('p');
+  s().openBlock('b');
+  expect(s()).toMatchObject({ placeId: null, blockId: 'b' });
+  s().openDialog('contact');
+  expect(s()).toMatchObject({ blockId: null, dialog: 'contact' });
+  s().close();
+  expect(s().dialog).toBeNull();
+});
