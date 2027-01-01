@@ -29,6 +29,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       # Without a display, Firefox on Linux has no WebGL and shows no map.
       - run: xvfb-run -a npm run e2e
+      - run: npm run check-size
       - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: browser-test-report, path: playwright-report, retention-days: 7 }

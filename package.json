@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
+    "check-size": "node scripts/check-size.ts",
     "types": "node scripts/generate-types.ts",
     "data:locate": "node scripts/find-locations.ts",
     "data:websites": "node scripts/find-websites.ts",
