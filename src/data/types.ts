@@ -68,6 +68,7 @@ export interface LocationsFile {
     lat: number;
     lon: number;
     source: "doh" | "geosearch" | "manual";
+    address: string;
   };
 }
 

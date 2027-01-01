@@ -9,7 +9,7 @@
   "additionalProperties": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["lat", "lon", "source"],
+    "required": ["lat", "lon", "source", "address"],
     "properties": {
       "lat": {
         "type": "number",
@@ -23,6 +23,10 @@
       },
       "source": {
         "enum": ["doh", "geosearch", "manual"]
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1
       }
     }
   }
