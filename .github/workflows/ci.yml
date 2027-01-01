@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        command: [typecheck, lint, 'format:check', 'test:coverage']
+        command: [typecheck, lint, 'format:check', 'test:coverage', 'data:verify']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

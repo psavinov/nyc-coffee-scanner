@@ -19,7 +19,11 @@
     "e2e": "playwright test",
     "types": "node scripts/generate-types.ts",
     "data:locate": "node scripts/find-locations.ts",
-    "data:websites": "node scripts/find-websites.ts"
+    "data:websites": "node scripts/find-websites.ts",
+    "data:build": "node scripts/build-data.ts",
+    "data:verify": "node scripts/build-data.ts verify",
+    "data:touch": "node scripts/build-data.ts touch",
+    "data:check-links": "node scripts/check-websites.ts"
   },
   "dependencies": {
     "@mantine/core": "^9.9.3",
