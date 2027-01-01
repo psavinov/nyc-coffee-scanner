@@ -1,0 +1,45 @@
+{
+  "plugins": ["typescript", "react", "import", "jsx-a11y"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-empty": ["error", { "allowEmptyCatch": false }],
+    "typescript/no-explicit-any": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/react-in-jsx-scope": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/data/**", "src/logic/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react-*",
+                  "react/*",
+                  "i18next",
+                  "@mantine/*",
+                  "maplibre-gl",
+                  "@vis.gl/*",
+                  "zustand",
+                  "**/map/**",
+                  "**/panel/**",
+                  "**/place/**",
+                  "**/notes/**",
+                  "**/i18n/**",
+                  "**/state/**"
+                ],
+                "message": "Calculations must not depend on the interface, the map or the state."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": ["error", "window", "document", "localStorage", "navigator"]
+      }
+    }
+  ]
+}
