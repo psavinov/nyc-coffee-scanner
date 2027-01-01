@@ -1,4 +1,4 @@
-import { Badge, Button, Group, Modal, Stack, Text } from '@mantine/core';
+import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Place } from '../data/types.ts';
@@ -33,7 +33,6 @@ export function PlaceCard({ place, isPhone }: { place: Place; isPhone: boolean }
         <Group gap="xs" wrap="nowrap">
           <PlaceIcon type={place.type} size={28} />
           <Text>{t(`type.${place.type}`)}</Text>
-          {place.isHotel && <Badge variant="default">{t('place.hotel')}</Badge>}
         </Group>
         <dl className="facts">
           <div>

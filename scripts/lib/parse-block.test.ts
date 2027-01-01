@@ -29,7 +29,7 @@ test('reads borders, transit, buildings and places', () => {
   expect(b.bus.stops).toBe(5);
   expect(b.offices).toHaveLength(8);
   expect(b.shopping).toEqual([]);
-  expect(b.places).toHaveLength(15);
+  expect(b.places).toHaveLength(13);
   expect(b.places[0]).toEqual({
     name: 'Ground Central Coffee Company',
     type: 'regular',
@@ -54,7 +54,7 @@ test('reads a folder with its control totals', () => {
     blocks: 7,
     specialty: 2,
     regular: 11,
-    other: 20,
+    other: 18,
     checkedOn: '2027-01-01',
   });
   expect(blocks.find((b) => b.id.startsWith('003-005'))?.subway.path).toBe(

@@ -6,4 +6,4 @@
 |---|---|
 | Specialty coffee shops | 2 |
 | Regular coffee shops, chains included | 11 |
-| Not coffee shops, but very likely sell coffee | 20 |
+| Not coffee shops, but very likely sell coffee | 18 |

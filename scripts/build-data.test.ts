@@ -57,14 +57,13 @@ describe('with positions', () => {
   });
 
   test('writes correct files with city positions', () => {
-    expect(places()).toHaveLength(33);
+    expect(places()).toHaveLength(31);
     expect(places().find((p) => p.name === 'Matto Espresso')?.location.lat).toBeCloseTo(
       40.756282,
       6,
     );
-    expect(places().find((p) => p.name === 'Hilton Garden Inn')?.isHotel).toBe(true);
     expect(read('blocks.json')).toContain('"neighbourhoodId":"midtown"');
-    expect(meta().totals).toEqual({ blocks: 7, places: 33, specialty: 2, regular: 11, other: 20 });
+    expect(meta().totals).toEqual({ blocks: 7, places: 31, specialty: 2, regular: 11, other: 18 });
     writeFileSync(join(data, 'websites.json'), '{}');
     writeFileSync(join(data, 'websites.manual.json'), '{}');
     verifyFolder(data, log);
@@ -127,10 +126,10 @@ describe('with positions', () => {
     const empty = text
       .replace(/^\| \d+ \|.*\n/gm, '')
       .replace('| Regular coffee shops | 4', '| Regular coffee shops | 0')
-      .replace('sell coffee | 11', 'sell coffee | 0');
+      .replace('sell coffee | 9', 'sell coffee | 0');
     writeFileSync(join(source, BLOCK), empty);
-    expect(() => build(source, data, false, log)).toThrow(/changes from 33 to 18/);
-    expect(() => build(source, data, true, log)).toThrow(/meta\.json says 33, found 18/);
+    expect(() => build(source, data, false, log)).toThrow(/changes from 31 to 18/);
+    expect(() => build(source, data, true, log)).toThrow(/meta\.json says 31, found 18/);
   });
 
   test('verify finds damaged files', () => {
@@ -145,7 +144,7 @@ describe('with positions', () => {
     expect(check((p) => (p[1]!.id = p[0]!.id))).toThrow('used twice');
     expect(check((p) => (p[0]!.blockId = '200-202_a_b'))).toThrow('unknown block');
     expect(check((p) => (p[0]!.location.lat += 0.05))).toThrow('too far');
-    expect(check((p) => p.pop())).toThrow('found 32');
+    expect(check((p) => p.pop())).toThrow('found 30');
     expect(check((p) => (p[0]!.id = '9b2f6c1a-0d7e-4c43-8a55-2f1f6f1f7a10'))).toThrow(
       'not in place-ids',
     );

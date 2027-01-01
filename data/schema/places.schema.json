@@ -5,17 +5,7 @@
   "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": [
-      "id",
-      "name",
-      "type",
-      "address",
-      "blockId",
-      "location",
-      "isHotel",
-      "sources",
-      "website"
-    ],
+    "required": ["id", "name", "type", "address", "blockId", "location", "sources", "website"],
     "properties": {
       "id": {
         "type": "string",
@@ -59,9 +49,6 @@
             "maximum": -73.9
           }
         }
-      },
-      "isHotel": {
-        "type": "boolean"
       },
       "sources": {
         "type": "array",

@@ -54,8 +54,8 @@ test('filters work together and are cleared together, without changing the tools
   expect(features('places').every((f) => f.properties['type'] === 'other')).toBe(true);
   expect(clear).toHaveTextContent('Clear all filters (3)');
   await user.click(clear);
-  expect(features('blocks')).toHaveLength(645);
-  expect(features('places')).toHaveLength(2527);
+  expect(features('blocks')).toHaveLength(1184);
+  expect(features('places')).toHaveLength(3900);
   expect(screen.getByRole('switch', { name: 'Bus stop' })).not.toBeChecked();
   expect(screen.getByRole('switch', { name: /Show coffee places/ })).toBeChecked();
 });
@@ -64,7 +64,7 @@ test('says when no block matches', async () => {
   const { user } = await openApp();
   for (const name of ['Subway exit', 'Bus stop', /Large offices/, 'No specialty coffee'])
     await user.click(screen.getByRole('switch', { name }));
-  expect(screen.getByText('45 blocks found')).toBeInTheDocument();
+  expect(screen.getByText('65 blocks found')).toBeInTheDocument();
   useStore.getState().setNeighbourhoods(['yorkville']);
   expect(await screen.findByText('No blocks match all conditions.')).toBeInTheDocument();
 });

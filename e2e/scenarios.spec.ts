@@ -23,10 +23,10 @@ test('filters are combined and cleared', async ({ page }) => {
   await page.getByRole('switch', { name: 'No specialty coffee' }).click();
   await page.getByRole('switch', { name: 'Subway exit' }).click();
   await page.getByRole('switch', { name: /Large offices/ }).click();
-  await expect(page.getByText('62 blocks found')).toBeVisible();
+  await expect(page.getByText('88 blocks found')).toBeVisible();
   await page.getByPlaceholder('All neighborhoods').click();
   await page.locator('[role=option]').filter({ hasText: 'Chelsea' }).first().click();
-  await expect(page.getByText(/^\d+ blocks? found$/)).not.toHaveText('62 blocks found');
+  await expect(page.getByText(/^\d+ blocks? found$/)).not.toHaveText('88 blocks found');
   await page.keyboard.press('Escape');
   await openMenu(page);
   await page.getByRole('button', { name: 'Clear all filters (4)' }).click();

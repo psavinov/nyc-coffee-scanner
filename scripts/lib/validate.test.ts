@@ -12,7 +12,6 @@ const place = {
   address: '8 W 46th St',
   blockId: '045-047_5th-Ave_6th-Ave',
   location: { lat: 40.756182, lon: -73.979782 },
-  isHotel: false,
   sources: ['google-maps', 'doh'],
   website: 'https://example.com/',
 };

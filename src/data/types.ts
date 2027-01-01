@@ -131,7 +131,6 @@ export type PlacesFile = {
     lat: number;
     lon: number;
   };
-  isHotel: boolean;
   /**
    * @minItems 1
    */

@@ -13,12 +13,10 @@ const place: ParsedPlace = {
 };
 
 test.each([
-  ['Hilton Garden Inn (hotel, food service on site)', 'Hilton Garden Inn', true],
-  ['The Jane (hotel)', 'The Jane', true],
-  ['Blue Bottle (Chelsea)', 'Blue Bottle (Chelsea)', false],
-  ['Hotel Chelsea', 'Hotel Chelsea', false],
-])('cleans the name %s', (name, clean, isHotel) => {
-  expect(cleanPlace({ ...place, name })).toMatchObject({ name: clean, isHotel });
+  ['  Blue   Bottle ', 'Blue Bottle'],
+  ['Blue Bottle (Chelsea)', 'Blue Bottle (Chelsea)'],
+])('cleans the name %s', (name, clean) => {
+  expect(cleanPlace({ ...place, name }).name).toBe(clean);
 });
 
 test('an empty address becomes null', () => {

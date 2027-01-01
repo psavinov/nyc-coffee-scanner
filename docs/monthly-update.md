@@ -40,7 +40,9 @@
    Commit `data` and push to `main`. The date in the menu changes only when the data changed.
    If everything was checked and nothing changed, `npm run data:touch` sets the date.
 
-   Some tests contain totals of the real data (for example 645 blocks or 201 specialty shops). Update them when the change is correct.
+   Some tests contain totals of the real data (for example 1184 blocks or 296 specialty shops). Update them when the change is correct.
+
+Hotels are not collected: remove them from the block files before the import.
 
 ## Overture file
 

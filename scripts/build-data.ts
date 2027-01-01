@@ -132,7 +132,6 @@ export function build(source: string, folder: string, acceptNew: boolean, log = 
       address: p.address,
       blockId: p.blockId,
       location: { lat: at.lat, lon: at.lon },
-      isHotel: p.isHotel,
       sources: p.sources,
       website: (manual[p.id] ?? automatic[p.id])?.url ?? null,
     };

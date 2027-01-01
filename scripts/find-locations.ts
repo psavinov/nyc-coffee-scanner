@@ -63,7 +63,8 @@ export async function findLocations(
   const open: LoadedPlace[] = [];
   for (const p of places.filter(needsLocation)) {
     const old = known[p.id];
-    if (old && old.address === p.address) locations[p.id] = old;
+    // Places without an address are written by hand with a dash.
+    if (old && old.address === (p.address ?? '–')) locations[p.id] = old;
     else open.push(p);
   }
   if (!open.length) return { locations, missing };

@@ -21,7 +21,6 @@ const place = (
     lon: -73.98,
     blockId: 'b',
     type: 'regular',
-    isHotel: false,
   }) satisfies LoadedPlace;
 
 const permits = [
@@ -70,7 +69,7 @@ test('the command writes both files', async () => {
   const log = vi.fn();
   const nothing = async (url: string) => (url.includes('cityofnewyork') ? [] : { features: [] });
   await main(['--source', 'tests/fixtures/blocks', '--data', folder], nothing, log);
-  expect(JSON.parse(readFileSync(join(folder, 'place-ids.json'), 'utf8'))).toHaveLength(33);
+  expect(JSON.parse(readFileSync(join(folder, 'place-ids.json'), 'utf8'))).toHaveLength(31);
   expect(log.mock.calls[0]?.[0]).toMatch(/^0 positions, \d+ missing/);
   await expect(main([], nothing, log)).rejects.toThrow('--source');
 });

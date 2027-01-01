@@ -24,7 +24,7 @@ test('the card shows name, type, address, map link and website', async () => {
   expect(website).toHaveAccessibleName(/opens in a new tab/);
 });
 
-test('missing details: no address, no website, a hotel', async () => {
+test('missing details: no address, no website', async () => {
   await openApp();
   const place = model.places.find((p) => !p.address)!;
   const block = model.blockById.get(place.blockId)!;
@@ -33,8 +33,7 @@ test('missing details: no address, no website, a hotel', async () => {
   expect(new URL(mapsUrl(place, block)).searchParams.get('query')).toContain(
     `${block.streets.south} & ${block.streets.east}, New York`,
   );
-  open(model.places.find((p) => p.isHotel && !p.website)!.id);
-  expect(screen.getByRole('dialog')).toHaveTextContent('In a hotel');
+  open(model.places.find((p) => p.address && !p.website)!.id);
   expect(screen.queryByText('Website')).not.toBeInTheDocument();
 });
 
@@ -96,7 +95,7 @@ test('the list of blocks follows the filters and opens a block', async () => {
   await user.click(screen.getByRole('switch', { name: 'Subway exit' }));
   await user.click(screen.getByRole('button', { name: 'List of blocks' }));
   const list = await screen.findByRole('dialog', { name: 'List of blocks' });
-  expect(list).toHaveTextContent('164 blocks found');
+  expect(list).toHaveTextContent('320 blocks found');
   expect(within(list).getAllByRole('listitem')).toHaveLength(50);
   await user.click(within(list).getByRole('button', { name: 'Show more' }));
   expect(within(list).getAllByRole('listitem')).toHaveLength(100);

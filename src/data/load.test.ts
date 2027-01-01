@@ -12,10 +12,10 @@ const serve = (status = 200) =>
 test('loads the files and builds lookups', async () => {
   serve();
   const model = await loadModel();
-  expect(model.placeById.size).toBe(2527);
-  expect(model.blockById.size).toBe(645);
+  expect(model.placeById.size).toBe(3900);
+  expect(model.blockById.size).toBe(1184);
   const all = [...model.placesByBlock.values()].reduce((n, x) => n + x.length, 0);
-  expect(all).toBe(2527);
+  expect(all).toBe(3900);
 });
 
 test('a failed request is an error', async () => {

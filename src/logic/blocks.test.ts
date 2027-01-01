@@ -32,29 +32,29 @@ test.each([
 test('the blocks are spread over the ranges as planned', () => {
   const sizes = [0, 0, 0, 0, 0];
   for (const v of viewBlocks(model, none)) sizes[v.range]!++;
-  expect(sizes).toEqual([116, 244, 184, 81, 20]);
+  expect(sizes).toEqual([238, 507, 308, 111, 20]);
   expect(viewBlocks(model, none).every((v) => v.highlighted === null)).toBe(true);
 });
 
 describe('highlights', () => {
   test.each<[HighlightName[], number]>([
-    [['noSpecialty'], 489],
-    [['subway'], 164],
-    [['bus'], 450],
-    [['offices'], 221],
-    [['noSpecialty', 'subway', 'offices'], 62],
-    [['noSpecialty', 'subway', 'bus', 'offices'], 45],
+    [['noSpecialty'], 956],
+    [['subway'], 320],
+    [['bus'], 871],
+    [['offices'], 311],
+    [['noSpecialty', 'subway', 'offices'], 88],
+    [['noSpecialty', 'subway', 'bus', 'offices'], 65],
   ])('%j marks %i blocks', (highlights, expected) => expect(count(highlights)).toBe(expected));
 
   test('"no specialty" does not depend on the type filter', () => {
     const views = viewBlocks(model, { ...none, types: ['other'], highlights: ['noSpecialty'] });
-    expect(views.filter((v) => v.highlighted)).toHaveLength(489);
+    expect(views.filter((v) => v.highlighted)).toHaveLength(956);
   });
 });
 
 test('the type filter changes counts and places', () => {
   const filters: BlockFilters = { ...none, types: ['specialty'] };
-  expect(visiblePlaces(model, filters)).toHaveLength(201);
+  expect(visiblePlaces(model, filters)).toHaveLength(296);
   const views = viewBlocks(model, filters);
   expect(Math.max(...views.map((v) => v.count))).toBe(4);
   expect(views.every((v) => v.count === v.specialty)).toBe(true);
@@ -65,7 +65,7 @@ test('the neighbourhood filter limits blocks and places', () => {
   const filters: BlockFilters = { ...none, neighbourhoods: ['chelsea'] };
   expect(viewBlocks(model, filters)).toHaveLength(48);
   const places = visiblePlaces(model, filters);
-  expect(places).toHaveLength(198);
+  expect(places).toHaveLength(180);
   expect(isVisible(model, { ...filters, neighbourhoods: ['midtown'] }, places[0]!)).toBe(false);
 });
 
