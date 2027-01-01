@@ -106,3 +106,15 @@ test('components contain no plain text', () => {
   }
   expect(found).toEqual([]);
 });
+
+test('every text is used', () => {
+  const code = readdirSync('src', { recursive: true, encoding: 'utf8' })
+    .filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.'))
+    .map((f) => readFileSync(`src/${f}`, 'utf8'))
+    .join('\n');
+  const groups = [...code.matchAll(/t\(`(\w+\.)\$\{/g)].map((m) => m[1]!);
+  const unused = base(en).filter(
+    (k) => !code.includes(`'${k}'`) && !groups.some((g) => k.startsWith(g)),
+  );
+  expect(unused).toEqual([]);
+});
