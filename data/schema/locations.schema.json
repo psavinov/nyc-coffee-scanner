@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LocationsFile",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "format": "uuid"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["lat", "lon", "source", "address"],
+    "properties": {
+      "lat": {
+        "type": "number",
+        "minimum": 40.7,
+        "maximum": 40.89
+      },
+      "lon": {
+        "type": "number",
+        "minimum": -74.03,
+        "maximum": -73.9
+      },
+      "source": {
+        "enum": ["doh", "geosearch", "manual"]
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

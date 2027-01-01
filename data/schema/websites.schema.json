@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WebsitesFile",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "format": "uuid"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["url", "source", "checkedOn"],
+    "properties": {
+      "url": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "source": {
+        "enum": ["osm", "overture", "chain", "manual"]
+      },
+      "checkedOn": {
+        "type": "string",
+        "format": "date"
+      },
+      "remark": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PlaceIdsFile",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "address", "blockId", "firstSeen", "retiredOn"],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "address": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "blockId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]+(_[A-Za-z0-9-]+){2,4}$"
+      },
+      "firstSeen": {
+        "type": "string",
+        "format": "date"
+      },
+      "retiredOn": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  }
+}
