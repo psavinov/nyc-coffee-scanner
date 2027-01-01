@@ -13,7 +13,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@mantine/core": "^9.9.3",
