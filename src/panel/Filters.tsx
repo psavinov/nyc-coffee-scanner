@@ -132,6 +132,8 @@ export function StatFilters() {
     <Accordion
       className="stats"
       order={3}
+      // Closed parts are not built: 47 hidden checkboxes would make the menu slow.
+      keepMounted={false}
       // After the menu was closed on a phone, chosen filters are visible again.
       defaultValue={count ? 'stats' : null}
     >
@@ -141,7 +143,13 @@ export function StatFilters() {
           {count > 0 && ` (${count})`}
         </Accordion.Control>
         <Accordion.Panel>
-          <Accordion className="stats" multiple order={4} defaultValue={Object.keys(chosen)}>
+          <Accordion
+            className="stats"
+            multiple
+            keepMounted={false}
+            order={4}
+            defaultValue={Object.keys(chosen)}
+          >
             {STAT_NAMES.map((name) => (
               <Accordion.Item key={name} value={name}>
                 <Accordion.Control>
