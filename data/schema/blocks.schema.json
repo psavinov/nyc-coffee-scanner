@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BlocksFile",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "streets",
+      "neighbourhoodId",
+      "areaM2",
+      "centre",
+      "corners",
+      "subway",
+      "bus",
+      "offices",
+      "shopping"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^\\d{3}-\\d{3}_[A-Za-z0-9-]+_[A-Za-z0-9-]+$"
+      },
+      "streets": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["south", "north", "west", "east"],
+        "properties": {
+          "south": {
+            "type": "string",
+            "minLength": 1
+          },
+          "north": {
+            "type": "string",
+            "minLength": 1
+          },
+          "west": {
+            "type": "string",
+            "minLength": 1
+          },
+          "east": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "neighbourhoodId": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "areaM2": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "centre": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["lat", "lon"],
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": 40.7,
+            "maximum": 40.82
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -74.03,
+            "maximum": -73.92
+          }
+        }
+      },
+      "corners": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        },
+        "minItems": 4,
+        "maxItems": 4,
+        "description": "South-west, south-east, north-east, north-west; longitude first."
+      },
+      "subway": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["exits", "stations", "path"],
+        "properties": {
+          "exits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "lines", "exits", "throughBuilding"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "exits": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "throughBuilding": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "bus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stops", "items"],
+        "properties": {
+          "stops": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "count", "routes", "expressRoutes"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "routes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "expressRoutes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "offices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "address", "areaM2"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "areaM2": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "shopping": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "address", "areaM2"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "areaM2": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

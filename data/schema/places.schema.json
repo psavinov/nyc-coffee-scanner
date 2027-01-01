@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PlacesFile",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "name",
+      "type",
+      "address",
+      "blockId",
+      "location",
+      "isHotel",
+      "sources",
+      "website"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "type": {
+        "enum": ["specialty", "regular", "other"]
+      },
+      "address": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "blockId": {
+        "type": "string",
+        "pattern": "^\\d{3}-\\d{3}_[A-Za-z0-9-]+_[A-Za-z0-9-]+$"
+      },
+      "location": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["lat", "lon"],
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": 40.7,
+            "maximum": 40.82
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -74.03,
+            "maximum": -73.92
+          }
+        }
+      },
+      "isHotel": {
+        "type": "boolean"
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "enum": ["doh", "nys", "osm", "google-maps"]
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "website": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  }
+}

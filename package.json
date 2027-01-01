@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "types": "node scripts/generate-types.ts"
   },
   "dependencies": {
     "@mantine/core": "^9.9.3",

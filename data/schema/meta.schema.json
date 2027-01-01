@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MetaFile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "updatedAt", "sourcesCheckedOn", "totals"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourcesCheckedOn": {
+      "type": "string",
+      "format": "date"
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blocks", "places", "specialty", "regular", "other"],
+      "properties": {
+        "blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "places": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "specialty": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "regular": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "other": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

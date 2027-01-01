@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NeighbourhoodsFile",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "rules"],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "name": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["en", "ru", "es"],
+        "properties": {
+          "en": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ru": {
+            "type": "string",
+            "minLength": 1
+          },
+          "es": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "rules": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fromStreet", "toStreet", "west", "east"],
+          "properties": {
+            "fromStreet": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "toStreet": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "west": {
+              "type": "string",
+              "minLength": 1
+            },
+            "east": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "minItems": 1,
+        "description": "Lower street of the block, and the avenues around it."
+      }
+    }
+  }
+}
