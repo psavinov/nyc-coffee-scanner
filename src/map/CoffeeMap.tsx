@@ -27,6 +27,9 @@ import { OUTLINE } from './palette.ts';
 import { ANCHOR, fallbackStyle, loadStyle } from './style.ts';
 import './worker.ts';
 
+/** Manhattan is long: on a phone its ends must not lie under the title and the closed legend. */
+const PHONE_PADDING = { top: 70, bottom: 90, left: 10, right: 10 };
+
 export const PLACE_ZOOM = 16.5;
 
 export function hasWebgl(): boolean {
@@ -180,7 +183,7 @@ function LiveMap({ isPhone }: { isPhone: boolean }) {
         ref={map}
         mapStyle={style}
         styleDiffing={false}
-        initialViewState={{ bounds, fitBoundsOptions: { padding: isPhone ? 10 : 30 } }}
+        initialViewState={{ bounds, fitBoundsOptions: { padding: isPhone ? PHONE_PADDING : 30 } }}
         maxBounds={[bounds[0] - 0.12, bounds[1] - 0.08, bounds[2] + 0.12, bounds[3] + 0.08]}
         minZoom={10}
         maxZoom={19}
