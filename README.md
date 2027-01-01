@@ -7,7 +7,7 @@ A map of coffee places in Manhattan, block by block.
 ![The map with blocks coloured by the number of coffee places](public/preview.png)
 
 - Blocks are coloured by the number of places: 0 or unknown, 1–3, 4–7, 8–12, 13 or more.
-- Filters: type of place, neighbourhood, and blocks without any coffee places, without specialty coffee, with a subway exit, a bus stop, large offices or shopping centres.
+- Filters: type of place, neighbourhood, and blocks without any coffee places, without specialty coffee, with a subway exit, a bus stop, large offices or shopping malls.
 - Search by name or address, place cards with a website and a Google Maps link, and private notes that stay in your browser.
 - English, Russian and Spanish; light and dark theme; works on phones and with the keyboard.
 
