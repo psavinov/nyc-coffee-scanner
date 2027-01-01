@@ -26,3 +26,13 @@ test('an empty address becomes null', () => {
   expect(cleanPlace({ ...place, address: '–' }).address).toBeNull();
   expect(cleanPlace(place).address).toBe('1 E 1st St');
 });
+
+test.each([
+  ['134 1 2 E 62 St', '134 1/2 E 62nd St'],
+  ['10036 326 W 47 St', '326 W 47th St'],
+  ['5 W 11 St', '5 W 11th St'],
+  ['5 W 21 St Lbby', '5 W 21st St Lbby'],
+  ['5 W 83 St', '5 W 83rd St'],
+])('repairs the address %s', (address, expected) => {
+  expect(cleanPlace({ ...place, address }).address).toBe(expected);
+});
