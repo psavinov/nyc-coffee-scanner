@@ -33,7 +33,7 @@ npm run build && npm run check-size
 | `src/map`, `src/panel`, `src/place`, `src/notes` | The interface                                                     |
 | `src/i18n/locales`                               | All texts. A test checks that every language is complete          |
 
-A push to `main` runs all checks and publishes the site to GitHub Pages.
+A push to `master` runs all checks and publishes the site to GitHub Pages.
 Once, set _Settings → Pages → Source_ to _GitHub Actions_.
 
 ## Data

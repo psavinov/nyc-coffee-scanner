@@ -37,7 +37,7 @@
    git diff --stat data
    ```
 
-   Commit `data` and push to `main`. The date in the menu changes only when the data changed.
+   Commit `data` and push to `master`. The date in the menu changes only when the data changed.
    If everything was checked and nothing changed, `npm run data:touch` sets the date.
 
    Some tests contain totals of the real data (for example 1184 blocks or 296 specialty shops). Update them when the change is correct.
