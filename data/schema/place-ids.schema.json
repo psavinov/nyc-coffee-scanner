@@ -5,7 +5,7 @@
   "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "name", "address", "blockId", "lat", "lon", "firstSeen", "retiredOn"],
+    "required": ["id", "name", "address", "blockId", "firstSeen", "retiredOn"],
     "properties": {
       "id": {
         "type": "string",
@@ -29,12 +29,6 @@
       "blockId": {
         "type": "string",
         "pattern": "^\\d{3}-\\d{3}_[A-Za-z0-9-]+_[A-Za-z0-9-]+$"
-      },
-      "lat": {
-        "type": "number"
-      },
-      "lon": {
-        "type": "number"
       },
       "firstSeen": {
         "type": "string",

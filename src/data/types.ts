@@ -112,8 +112,6 @@ export type PlaceIdsFile = {
   name: string;
   address: string | null;
   blockId: string;
-  lat: number;
-  lon: number;
   firstSeen: string;
   retiredOn: string | null;
 }[];
