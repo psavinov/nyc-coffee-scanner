@@ -10,6 +10,7 @@
   "filters.highlight": "Highlight blocks",
   "filters.clear": "Clear all filters",
   "filters.none": "No blocks match all conditions.",
+  "highlight.noPlaces": "No coffee places at all",
   "highlight.noSpecialty": "No specialty coffee",
   "highlight.subway": "Subway exit",
   "highlight.bus": "Bus stop",

@@ -60,6 +60,15 @@ test('filters work together and are cleared together, without changing the tools
   expect(screen.getByRole('switch', { name: /Show coffee places/ })).toBeChecked();
 });
 
+test('"no coffee places at all" is the first highlight', async () => {
+  const { user } = await openApp();
+  const group = screen.getByRole('group', { name: 'Highlight blocks' });
+  const first = within(group).getAllByRole('switch')[0]!;
+  expect(first).toHaveAccessibleName('No coffee places at all');
+  await user.click(first);
+  expect(screen.getByText('238 blocks found')).toBeInTheDocument();
+});
+
 test('says when no block matches', async () => {
   const { user } = await openApp();
   for (const name of ['Subway exit', 'Bus stop', /Large offices/, 'No specialty coffee'])

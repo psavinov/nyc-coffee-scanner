@@ -38,6 +38,8 @@ test('the blocks are spread over the ranges as planned', () => {
 
 describe('highlights', () => {
   test.each<[HighlightName[], number]>([
+    [['noPlaces'], 238],
+    [['noPlaces', 'noSpecialty'], 238],
     [['noSpecialty'], 956],
     [['subway'], 320],
     [['bus'], 871],
@@ -46,9 +48,12 @@ describe('highlights', () => {
     [['noSpecialty', 'subway', 'bus', 'offices'], 65],
   ])('%j marks %i blocks', (highlights, expected) => expect(count(highlights)).toBe(expected));
 
-  test('"no specialty" does not depend on the type filter', () => {
-    const views = viewBlocks(model, { ...none, types: ['other'], highlights: ['noSpecialty'] });
-    expect(views.filter((v) => v.highlighted)).toHaveLength(956);
+  test.each<[HighlightName, number]>([
+    ['noPlaces', 238],
+    ['noSpecialty', 956],
+  ])('%s does not depend on the type filter', (name, expected) => {
+    const views = viewBlocks(model, { ...none, types: ['regular'], highlights: [name] });
+    expect(views.filter((v) => v.highlighted)).toHaveLength(expected);
   });
 });
 

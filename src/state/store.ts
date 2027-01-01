@@ -2,13 +2,19 @@ import { create } from 'zustand';
 import type { PlaceType } from '../data/types.ts';
 import { stored } from './storage.ts';
 
-export type Highlight = 'noSpecialty' | 'subway' | 'bus' | 'offices';
+export type Highlight = 'noPlaces' | 'noSpecialty' | 'subway' | 'bus' | 'offices';
 export type Language = 'en' | 'ru' | 'es';
 export type Theme = 'light' | 'dark';
 export type Dialog = 'contact' | 'sources' | 'notes' | 'blocks';
 
 export const PLACE_TYPES: readonly PlaceType[] = ['specialty', 'regular', 'other'];
-export const HIGHLIGHTS: readonly Highlight[] = ['noSpecialty', 'subway', 'bus', 'offices'];
+export const HIGHLIGHTS: readonly Highlight[] = [
+  'noPlaces',
+  'noSpecialty',
+  'subway',
+  'bus',
+  'offices',
+];
 export const LANGUAGES: readonly Language[] = ['en', 'ru', 'es'];
 
 export interface Filters {

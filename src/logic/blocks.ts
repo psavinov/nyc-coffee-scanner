@@ -2,7 +2,7 @@
 import type { Model } from '../data/model.ts';
 import type { Block, Place, PlaceType } from '../data/types.ts';
 
-export type HighlightName = 'noSpecialty' | 'subway' | 'bus' | 'offices';
+export type HighlightName = 'noPlaces' | 'noSpecialty' | 'subway' | 'bus' | 'offices';
 
 export interface BlockFilters {
   types: readonly PlaceType[];
@@ -26,6 +26,7 @@ export const placesOf = (model: Model, blockId: string, types: readonly PlaceTyp
 
 const CONDITIONS: Record<HighlightName, (model: Model, block: Block) => boolean> = {
   // All data counts here, not only the chosen types.
+  noPlaces: (model, b) => !model.placesByBlock.get(b.id)?.length,
   noSpecialty: (model, b) => !model.placesByBlock.get(b.id)?.some((p) => p.type === 'specialty'),
   subway: (_, b) => b.subway.exits > 0,
   bus: (_, b) => b.bus.stops > 0,

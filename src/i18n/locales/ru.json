@@ -10,6 +10,7 @@
   "filters.highlight": "Выделить кварталы",
   "filters.clear": "Сбросить все фильтры",
   "filters.none": "Нет кварталов, подходящих под все условия.",
+  "highlight.noPlaces": "Совсем нет мест с кофе",
   "highlight.noSpecialty": "Без спешелти-кофеен",
   "highlight.subway": "Есть выход из метро",
   "highlight.bus": "Есть автобусная остановка",

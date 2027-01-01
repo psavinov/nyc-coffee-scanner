@@ -10,6 +10,7 @@
   "filters.highlight": "Resaltar manzanas",
   "filters.clear": "Borrar todos los filtros",
   "filters.none": "Ninguna manzana cumple todas las condiciones.",
+  "highlight.noPlaces": "Ningún lugar con café",
   "highlight.noSpecialty": "Sin café de especialidad",
   "highlight.subway": "Con salida de metro",
   "highlight.bus": "Con parada de autobús",
