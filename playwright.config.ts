@@ -7,10 +7,11 @@ const all = Boolean(process.env['CI'] || process.env['ALL_BROWSERS']);
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  workers: process.env['CI'] ? '100%' : '40%',
   forbidOnly: Boolean(process.env['CI']),
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: url, trace: 'retain-on-failure', locale: 'en-US' },
+  use: { baseURL: url, trace: 'retain-on-failure', locale: 'en-US', actionTimeout: 7000 },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
