@@ -10,6 +10,10 @@ export type BlocksFile = {
   };
   neighbourhoodId: string;
   areaM2: number;
+  /**
+   * Median household income in dollars a year: an estimate from the census tracts of the block. 250000 means this or more.
+   */
+  medianIncome: number | null;
   centre: {
     lat: number;
     lon: number;
@@ -60,6 +64,14 @@ export type ChainsFile = {
   aliases: string[];
   website: string;
 }[];
+
+
+/**
+ * Median household income by block id, in dollars a year. Null: too few homes or no census value.
+ */
+export interface IncomeFile {
+  [k: string]: number | null;
+}
 
 
 export interface LocationsFile {

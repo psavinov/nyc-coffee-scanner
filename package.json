@@ -21,6 +21,7 @@
     "types": "node scripts/generate-types.ts",
     "data:locate": "node scripts/find-locations.ts",
     "data:websites": "node scripts/find-websites.ts",
+    "data:income": "node scripts/find-income.ts",
     "data:build": "node scripts/build-data.ts",
     "data:verify": "node scripts/build-data.ts verify",
     "data:touch": "node scripts/build-data.ts touch",

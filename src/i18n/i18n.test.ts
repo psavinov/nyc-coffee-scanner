@@ -2,7 +2,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
 import neighbourhoods from '../../data/neighbourhoods.json';
 import { LANGUAGES } from '../state/store.ts';
-import { formatArea, formatDateTime, formatNumber, formatUpdate } from './format.ts';
+import {
+  formatArea,
+  formatDateTime,
+  formatMoney,
+  formatMoneyRange,
+  formatMoneyShort,
+  formatNumber,
+  formatUpdate,
+} from './format.ts';
 import { applyLanguage, i18n } from './index.ts';
 import en from './locales/en.json';
 import es from './locales/es.json';
@@ -85,6 +93,11 @@ test('dates, numbers and areas', () => {
   expect(formatArea(9300, 'en')).toBe('100,000 sq ft');
   expect(formatArea(9300, 'ru')).toMatch(/9.?300 м²/);
   expect(formatArea(9300, 'es')).toMatch(/m²$/);
+  expect(formatMoney(142_000, 'en')).toBe('$142,000');
+  expect(formatMoney(142_000, 'ru')).toMatch(/142.000.\$/);
+  expect(formatMoneyShort(50_000, 'en')).toBe('$50K');
+  expect(formatMoneyRange(50_000, 100_000, 'en')).toMatch(/50.*100K/);
+  expect(formatMoneyRange(50_000, 100_000, 'ru')).toMatch(/50–100.тыс\..\$/);
 });
 
 test('components contain no plain text', () => {

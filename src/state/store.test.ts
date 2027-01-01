@@ -6,7 +6,7 @@ beforeEach(() => useStore.setState(initialState()));
 const s = () => useStore.getState();
 
 test('starts as requested: no filters, overlays shown, places hidden, English', () => {
-  expect(s().filters).toEqual({ types: [], neighbourhoods: [], highlights: [] });
+  expect(s().filters).toEqual({ types: [], neighbourhoods: [], incomes: [], highlights: [] });
   expect(s()).toMatchObject({ showOverlays: true, showPlaces: false, language: 'en', theme: null });
 });
 
@@ -21,13 +21,15 @@ test('highlights can be combined', () => {
 test('clearing resets only the filters', () => {
   s().setTypes(['other', 'specialty']);
   s().setNeighbourhoods(['chelsea']);
+  s().setIncomes(['unknown', '0']);
   s().toggleHighlight('subway');
   s().setLanguage('ru');
   s().setTheme('dark');
   s().setShowOverlays(false);
   s().setShowPlaces(true);
   expect(s().filters.types).toEqual(['specialty', 'other']);
-  expect(countFilters(s().filters)).toBe(4);
+  expect(s().filters.incomes).toEqual(['0', 'unknown']);
+  expect(countFilters(s().filters)).toBe(6);
   s().clearFilters();
   expect(s().filters).toEqual(NO_FILTERS);
   expect(s()).toMatchObject({

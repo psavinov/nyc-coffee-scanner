@@ -27,6 +27,21 @@ export function formatUpdate(iso: string, language: Language): string {
 export const formatNumber = (value: number, language: Language) =>
   new Intl.NumberFormat(LOCALES[language]).format(value);
 
+/** Dollars; `compact` is for ranges: $50K. */
+const money = (language: Language, compact = false) =>
+  new Intl.NumberFormat(LOCALES[language], {
+    style: 'currency',
+    currency: 'USD',
+    currencyDisplay: 'narrowSymbol',
+    maximumFractionDigits: 0,
+    ...(compact ? { notation: 'compact' } : {}),
+  });
+export const formatMoney = (value: number, language: Language) => money(language).format(value);
+export const formatMoneyShort = (value: number, language: Language) =>
+  money(language, true).format(value);
+export const formatMoneyRange = (min: number, max: number, language: Language) =>
+  money(language, true).formatRange(min, max);
+
 /** Square metres, and square feet for English. */
 export function formatArea(m2: number, language: Language): string {
   if (language !== 'en') return `${formatNumber(m2, language)} ${language === 'ru' ? 'м²' : 'm²'}`;

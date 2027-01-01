@@ -79,6 +79,7 @@ body,
 }
 .mantine-Switch-description,
 .mantine-Checkbox-description,
+.mantine-InputWrapper-description,
 .option-note {
   color: var(--muted);
 }

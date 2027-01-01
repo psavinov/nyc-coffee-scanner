@@ -42,6 +42,16 @@
 
    Some tests contain totals of the real data (for example 1184 blocks or 296 specialty shops). Update them when the change is correct.
 
+## Income, once a year
+
+The US Census Bureau publishes a new five-year survey every December or January. Then change `YEAR` in `scripts/find-income.ts` and the years in the texts `sources.acs`, and run
+
+```sh
+npm run data:income
+```
+
+and build again (step 2). Do the same without changing the year when blocks are added or get another shape.
+
 Hotels are not collected: remove them from the block files before the import.
 
 ## Overture file

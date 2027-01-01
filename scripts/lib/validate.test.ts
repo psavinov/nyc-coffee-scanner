@@ -20,6 +20,7 @@ const block = {
   streets: { south: 'W 45th St', north: 'W 47th St', west: '6th Ave', east: '5th Ave' },
   neighbourhoodId: 'midtown',
   areaM2: 49500,
+  medianIncome: 153000,
   centre: { lat: 40.756715, lon: -73.980638 },
   corners: [
     [-73.982712, 40.756771],

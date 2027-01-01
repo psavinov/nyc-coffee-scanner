@@ -10,6 +10,7 @@
       "streets",
       "neighbourhoodId",
       "areaM2",
+      "medianIncome",
       "centre",
       "corners",
       "subway",
@@ -52,6 +53,10 @@
       "areaM2": {
         "type": "integer",
         "minimum": 1
+      },
+      "medianIncome": {
+        "description": "Median household income in dollars a year: an estimate from the census tracts of the block. 250000 means this or more.",
+        "anyOf": [{ "type": "integer", "minimum": 1000, "maximum": 250000 }, { "type": "null" }]
       },
       "centre": {
         "type": "object",

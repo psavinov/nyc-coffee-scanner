@@ -10,7 +10,8 @@ export type SchemaName =
   | 'meta'
   | 'place-ids'
   | 'websites'
-  | 'locations';
+  | 'locations'
+  | 'income';
 
 const SCHEMAS = new URL('../../data/schema/', import.meta.url);
 const ajv = new Ajv2020({ allErrors: false, allowUnionTypes: true });

@@ -1,9 +1,18 @@
-import { Button, Checkbox, Group, MultiSelect, Stack, Switch, Text } from '@mantine/core';
+import {
+  Button,
+  Checkbox,
+  Group,
+  MultiSelect,
+  SimpleGrid,
+  Stack,
+  Switch,
+  Text,
+} from '@mantine/core';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PlaceType } from '../data/types.ts';
-import { formatArea, formatNumber } from '../i18n/format.ts';
-import { viewBlocks } from '../logic/blocks.ts';
+import { formatArea, formatMoneyRange, formatMoneyShort, formatNumber } from '../i18n/format.ts';
+import { INCOME_LIMITS, INCOME_RANGES, viewBlocks, type IncomeRange } from '../logic/blocks.ts';
 import { normalise } from '../logic/text.ts';
 import { PlaceIcon } from '../place/PlaceIcon.tsx';
 import { useModel } from '../state/context.ts';
@@ -79,17 +88,50 @@ export function NeighbourhoodFilter() {
   );
 }
 
+/** Fixed ranges and not a slider: easy to tap, to use with a keyboard and to combine. */
+export function IncomeFilter() {
+  const { t } = useTranslation();
+  const language = useStore((s) => s.language);
+  const value = useStore((s) => s.filters.incomes);
+  const setIncomes = useStore((s) => s.setIncomes);
+  const label = (range: IncomeRange) => {
+    if (range === 'unknown') return t('income.unknown');
+    const min = INCOME_LIMITS[Number(range)]!;
+    const max = INCOME_LIMITS[Number(range) + 1];
+    if (!max) return t('income.more', { min: formatMoneyShort(min, language) });
+    return min
+      ? formatMoneyRange(min, max, language)
+      : t('income.under', { max: formatMoneyShort(max, language) });
+  };
+  return (
+    <Checkbox.Group
+      label={t('filters.income')}
+      description={t('filters.incomeHint')}
+      value={value}
+      onChange={(v) => setIncomes(v as IncomeRange[])}
+    >
+      <SimpleGrid cols={2} spacing="xs" verticalSpacing="xs" mt={8}>
+        {INCOME_RANGES.map((range) => (
+          <Checkbox key={range} value={range} label={label(range)} />
+        ))}
+      </SimpleGrid>
+    </Checkbox.Group>
+  );
+}
+
 export function HighlightSwitches() {
   const { t } = useTranslation();
   const model = useModel();
   const language = useStore((s) => s.language);
   const filters = useStore((s) => s.filters);
   const toggle = useStore((s) => s.toggleHighlight);
-  const { highlights } = filters;
+  const { highlights, incomes } = filters;
   const found = useMemo(
     () =>
-      highlights.length ? viewBlocks(model, filters).filter((v) => v.highlighted).length : null,
-    [model, filters, highlights],
+      highlights.length || incomes.length
+        ? viewBlocks(model, filters).filter((v) => v.highlighted !== false).length
+        : null,
+    [model, filters, highlights, incomes],
   );
   return (
     <fieldset className="group">

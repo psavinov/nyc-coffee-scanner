@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IncomeFile",
+  "description": "Median household income by block id, in dollars a year. Null: too few homes or no census value.",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^[A-Za-z0-9-]+(_[A-Za-z0-9-]+){2,4}$"
+  },
+  "additionalProperties": {
+    "anyOf": [{ "type": "integer", "minimum": 1000, "maximum": 250000 }, { "type": "null" }]
+  }
+}

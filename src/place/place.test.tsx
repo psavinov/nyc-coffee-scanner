@@ -83,6 +83,20 @@ test('the block summary shows transport, buildings and places', async () => {
   expect(screen.getByRole('dialog')).toHaveTextContent('Subway exits');
 });
 
+test.each([
+  [142_000, 'About $142,000 a year'],
+  [250_000, '$250,000 or more'],
+  [null, 'No data'],
+])('the block summary shows an income of %s', async (income, text) => {
+  const block = model.blocks[0]!;
+  const old = block.medianIncome;
+  block.medianIncome = income;
+  await openApp();
+  act(() => useStore.getState().openBlock(block.id));
+  expect(screen.getByRole('dialog')).toHaveTextContent(`Median household income${text}`);
+  block.medianIncome = old;
+});
+
 test('an empty block says so', async () => {
   await openApp();
   const empty = model.blocks.find((b) => !model.placesByBlock.get(b.id)!.length)!;

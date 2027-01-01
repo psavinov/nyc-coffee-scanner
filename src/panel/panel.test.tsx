@@ -69,6 +69,24 @@ test('"no coffee places at all" is the first highlight', async () => {
   expect(screen.getByText('238 blocks found')).toBeInTheDocument();
 });
 
+test('blocks are filtered by income ranges that can be combined', async () => {
+  const { user } = await openApp();
+  const group = screen.getByRole('group', { name: 'Household income' });
+  const names = within(group)
+    .getAllByRole('checkbox')
+    .map((x) => x.closest('.mantine-Checkbox-root')!.textContent);
+  expect(names).toHaveLength(6);
+  expect(names[0]).toBe('Under $50K');
+  expect(names[4]).toBe('$200K or more');
+  await user.click(within(group).getByRole('checkbox', { name: 'Under $50K' }));
+  expect(features('blocks')).toHaveLength(166);
+  expect(screen.getByText('166 blocks found')).toBeInTheDocument();
+  await user.click(within(group).getByRole('checkbox', { name: 'No data' }));
+  expect(features('blocks')).toHaveLength(289);
+  await user.click(screen.getByRole('button', { name: 'Clear all filters (2)' }));
+  expect(features('blocks')).toHaveLength(1184);
+});
+
 test('says when no block matches', async () => {
   const { user } = await openApp();
   for (const name of ['Subway exit', 'Bus stop', /Large offices/, 'No specialty coffee'])

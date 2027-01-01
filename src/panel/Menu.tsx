@@ -6,7 +6,13 @@ import { formatUpdate } from '../i18n/format.ts';
 import { useModel } from '../state/context.ts';
 import { useStore } from '../state/store.ts';
 import { useEscape } from '../ui/useEscape.ts';
-import { ClearFilters, HighlightSwitches, NeighbourhoodFilter, TypeFilter } from './Filters.tsx';
+import {
+  ClearFilters,
+  HighlightSwitches,
+  IncomeFilter,
+  NeighbourhoodFilter,
+  TypeFilter,
+} from './Filters.tsx';
 import { Search } from './Search.tsx';
 import { LanguageSelect, ThemeSelect, VisibilitySwitches } from './Tools.tsx';
 
@@ -129,6 +135,7 @@ function MenuContent({ onLeave }: { onLeave: () => void }) {
             <Stack gap="md">
               <TypeFilter />
               <NeighbourhoodFilter />
+              <IncomeFilter />
               <HighlightSwitches />
             </Stack>
           </section>
