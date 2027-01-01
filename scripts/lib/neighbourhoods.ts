@@ -29,11 +29,30 @@ export function avenuePosition(name: string): number {
   return i;
 }
 
+/** Is the position inside the ring? Longitude first. */
+export function isInside([x, y]: readonly [number, number], ring: readonly number[][]): boolean {
+  let inside = false;
+  ring.forEach(([ax, ay], i) => {
+    const [bx, by] = ring[(i + 1) % ring.length]!;
+    if (ay! > y !== by! > y && x < ((bx! - ax!) * (y - ay!)) / (by! - ay!) + ax!) inside = !inside;
+  });
+  return inside;
+}
+
+/** The regular street grid of the rules: 1st to 101st Street. */
+const inGrid = (id: string) => /^0\d{2}-/.test(id);
+
 /** The first matching rule wins, so the order of the file matters. */
 export function findNeighbourhood(
-  block: Pick<Block, 'id' | 'streets'>,
+  block: Pick<Block, 'id' | 'streets' | 'centre'>,
   neighbourhoods: Neighbourhood[],
 ): string {
+  if (!inGrid(block.id)) {
+    const { lat, lon } = block.centre;
+    const around = neighbourhoods.find((n) => n.outline && isInside([lon, lat], n.outline));
+    if (!around) throw new Error(`No neighbourhood for block ${block.id}`);
+    return around.id;
+  }
   const street = Number(block.id.slice(0, 3));
   const west = avenuePosition(block.streets.west);
   const east = avenuePosition(block.streets.east);

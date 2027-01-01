@@ -90,7 +90,7 @@
   "contact.website": "Website",
   "sources.title": "Sources",
   "sources.how": "How the data is collected",
-  "sources.area": "The map covers Manhattan from 1st to 101st Street. A block here is two streets high and one avenue wide.",
+  "sources.area": "The map covers all of Manhattan. Between 1st and 101st Street a block is two streets high and one avenue wide. Elsewhere, blocks of a similar size follow the real streets.",
   "sources.specialty": "“Specialty” is our judgment. It is based on own roasting, a known specialty roaster, or pour-over and single-origin coffee. Large chains count as regular.",
   "sources.other": "“Other places with coffee” is an estimate by the kind of place, such as bakeries, delis, diners and hotels. These places were not checked one by one.",
   "sources.excluded": "Places whose opening could not be confirmed, tea and dessert shops, and staff canteens are not shown.",

@@ -41,7 +41,7 @@
       },
       "blockId": {
         "type": "string",
-        "pattern": "^\\d{3}-\\d{3}_[A-Za-z0-9-]+_[A-Za-z0-9-]+$"
+        "pattern": "^[A-Za-z0-9-]+(_[A-Za-z0-9-]+){2,4}$"
       },
       "location": {
         "type": "object",
@@ -51,12 +51,12 @@
           "lat": {
             "type": "number",
             "minimum": 40.7,
-            "maximum": 40.82
+            "maximum": 40.89
           },
           "lon": {
             "type": "number",
             "minimum": -74.03,
-            "maximum": -73.92
+            "maximum": -73.9
           }
         }
       },

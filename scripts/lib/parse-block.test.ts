@@ -40,6 +40,13 @@ test('reads borders, transit, buildings and places', () => {
   });
 });
 
+test('an outline replaces the four corners', () => {
+  const row = '| Outline | 40.1, -74.1; 40.1, -74.0; 40.2, -74.0; 40.3, -74.05; 40.2, -74.1 |\n';
+  const b = parseBlock('downtown_A_B_C_D', text.replace('| SW corner', `${row}| SW corner`));
+  expect(b.corners).toHaveLength(5);
+  expect(b.corners[3]).toEqual([-74.05, 40.3]);
+});
+
 test('reads a folder with its control totals', () => {
   const { blocks, totals } = readSource(FOLDER);
   expect(blocks).toHaveLength(totals.blocks);

@@ -161,6 +161,13 @@ export function parseBlock(id: string, text: string): ParsedBlock {
       return [p.lon, p.lat];
     };
 
+    const outline = fields.get('Outline')?.[0];
+    const corners = outline
+      ? list(outline).map((text): [number, number] => {
+          const p = parsePoint(text);
+          return [p.lon, p.lat];
+        })
+      : ['SW', 'SE', 'NE', 'NW'].map(corner);
     const stations = items('Subway exit', parseStation);
     const stops = items('Bus stop', parseBusStop);
     const offices = items('Large office building', parseBuilding);
@@ -193,7 +200,7 @@ export function parseBlock(id: string, text: string): ParsedBlock {
       },
       areaM2: number(value('Area').split(' ')[0]!),
       centre: parsePoint(value('Centre')),
-      corners: [corner('SW'), corner('SE'), corner('NE'), corner('NW')],
+      corners,
       subway: {
         exits,
         stations,
@@ -239,7 +246,7 @@ export function parseIndex(text: string): IndexTotals {
 
 export function readSource(folder: string): { blocks: ParsedBlock[]; totals: IndexTotals } {
   const blocks = readdirSync(folder)
-    .filter((f) => /^\d{3}-\d{3}_.+\.md$/.test(f))
+    .filter((f) => /^(\d{3}-\d{3}|downtown|uptown)_.+\.md$/.test(f))
     .sort()
     .map((f) => parseBlock(f.slice(0, -3), readFileSync(`${folder}/${f}`, 'utf8')));
   return { blocks, totals: parseIndex(readFileSync(`${folder}/INDEX.md`, 'utf8')) };

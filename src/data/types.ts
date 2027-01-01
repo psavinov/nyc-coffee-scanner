@@ -15,10 +15,9 @@ export type BlocksFile = {
     lon: number;
   };
   /**
-   * South-west, south-east, north-east, north-west; longitude first.
+   * Outline of the block, counter-clockwise from the south-west; longitude first.
    *
    * @minItems 4
-   * @maxItems 4
    */
   corners: number[][];
   subway: {
@@ -95,9 +94,7 @@ export type NeighbourhoodsFile = {
     es: string;
   };
   /**
-   * Lower street of the block, and the avenues around it.
-   *
-   * @minItems 1
+   * For blocks between 1st and 101st Street. Lower street of the block, and the avenues around it.
    */
   rules: {
     fromStreet: number;
@@ -105,6 +102,12 @@ export type NeighbourhoodsFile = {
     west: string;
     east: string;
   }[];
+  /**
+   * For the other blocks: the centre of the block lies inside. Longitude first.
+   *
+   * @minItems 3
+   */
+  outline?: number[][];
 }[];
 
 

@@ -1,6 +1,6 @@
 # 🗽 NYC Coffee Scanner ☕
 
-A map of coffee places in Manhattan (1st to 101st Street), block by block.
+A map of coffee places in Manhattan, block by block.
 
 **https://psavinov.github.io/nyc-coffee-scanner/**
 

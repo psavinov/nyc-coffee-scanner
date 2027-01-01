@@ -56,7 +56,7 @@ copy (
          sources[1].dataset as src,
          (bbox.xmin + bbox.xmax) / 2 as lon, (bbox.ymin + bbox.ymax) / 2 as lat
   from read_parquet('s3://overturemaps-us-west-2/release/<release>/theme=places/type=place/*')
-  where bbox.xmin between -74.0125 and -73.9400 and bbox.ymin between 40.7195 and 40.7995
+  where bbox.xmin between -74.0205 and -73.9060 and bbox.ymin between 40.6995 and 40.8805
     and websites is not null
 ) to 'overture.ndjson' (format json)
 """)

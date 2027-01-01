@@ -19,7 +19,7 @@ import {
 } from './lib/match-website.ts';
 
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
-const QUERY = `[out:json][timeout:100];nwr(40.7195,-74.0125,40.7995,-73.9400)["name"][~"^(website|contact:website)$"~"."];out center tags;`;
+const QUERY = `[out:json][timeout:100];nwr(40.6995,-74.0205,40.8805,-73.9060)["name"][~"^(website|contact:website)$"~"."];out center tags;`;
 
 interface OsmElement {
   lat?: number;

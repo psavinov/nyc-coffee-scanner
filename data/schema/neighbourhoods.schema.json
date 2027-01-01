@@ -55,8 +55,20 @@
             }
           }
         },
-        "minItems": 1,
-        "description": "Lower street of the block, and the avenues around it."
+        "description": "For blocks between 1st and 101st Street. Lower street of the block, and the avenues around it."
+      },
+      "outline": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        },
+        "minItems": 3,
+        "description": "For the other blocks: the centre of the block lies inside. Longitude first."
       }
     }
   }
