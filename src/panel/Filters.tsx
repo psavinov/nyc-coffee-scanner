@@ -130,7 +130,7 @@ export function StatFilters() {
   };
   return (
     <Accordion
-      className="stats"
+      className="foldable"
       order={3}
       // Closed parts are not built: 47 hidden checkboxes would make the menu slow.
       keepMounted={false}
@@ -144,7 +144,7 @@ export function StatFilters() {
         </Accordion.Control>
         <Accordion.Panel>
           <Accordion
-            className="stats"
+            className="foldable"
             multiple
             keepMounted={false}
             order={4}
@@ -197,24 +197,37 @@ export function HighlightSwitches() {
   const highlights = useStore((s) => s.filters.highlights);
   const toggle = useStore((s) => s.toggleHighlight);
   return (
-    <fieldset className="group">
-      <legend>{t('filters.highlight')}</legend>
-      <Stack gap="xs">
-        {HIGHLIGHTS.map((h) => (
-          <Switch
-            key={h}
-            checked={highlights.includes(h)}
-            onChange={() => toggle(h)}
-            label={t(`highlight.${h}`)}
-            description={
-              h === 'offices'
-                ? t('highlight.officesHint', { area: formatArea(9300, language) })
-                : undefined
-            }
-          />
-        ))}
-      </Stack>
-    </fieldset>
+    <Accordion
+      className="foldable"
+      order={3}
+      keepMounted={false}
+      // After the menu was closed on a phone, chosen filters are visible again.
+      defaultValue={highlights.length ? 'highlights' : null}
+    >
+      <Accordion.Item value="highlights">
+        <Accordion.Control>
+          {t('filters.highlight')}
+          {highlights.length > 0 && ` (${highlights.length})`}
+        </Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap="xs">
+            {HIGHLIGHTS.map((h) => (
+              <Switch
+                key={h}
+                checked={highlights.includes(h)}
+                onChange={() => toggle(h)}
+                label={t(`highlight.${h}`)}
+                description={
+                  h === 'offices'
+                    ? t('highlight.officesHint', { area: formatArea(9300, language) })
+                    : undefined
+                }
+              />
+            ))}
+          </Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
   );
 }
 

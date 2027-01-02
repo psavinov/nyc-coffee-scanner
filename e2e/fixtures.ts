@@ -57,6 +57,10 @@ export async function openMenu(page: Page) {
   await expect(page.getByRole('navigation')).toBeVisible();
 }
 
+/** The highlights are in a closed part of the menu. */
+export const openHighlights = (page: Page) =>
+  page.getByRole('button', { name: /^Highlight blocks/ }).click();
+
 export async function openPlace(page: Page, text: string, name: string) {
   await openMenu(page);
   const field = page.getByRole('combobox', { name: 'Search by name or address' });

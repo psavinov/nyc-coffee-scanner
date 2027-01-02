@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { features, openApp } from '../../tests/app.tsx';
+import { features, openApp, openHighlights } from '../../tests/app.tsx';
 import { useStore } from '../state/store.ts';
 
 const box = () => screen.getByRole('combobox', { name: 'Search by name or address' });
@@ -49,6 +49,7 @@ test('filters work together and are cleared together, without changing the tools
   await user.click(screen.getByRole('checkbox', { name: /Other places/ }));
   await user.click(neighbourhood());
   await user.click(await screen.findByRole('option', { name: 'Chelsea' }));
+  await openHighlights(user);
   await user.click(screen.getByRole('switch', { name: 'Bus stop' }));
   expect(features('blocks')).toHaveLength(48);
   expect(features('places').every((f) => f.properties['type'] === 'other')).toBe(true);
@@ -60,13 +61,26 @@ test('filters work together and are cleared together, without changing the tools
   expect(screen.getByRole('switch', { name: /Show coffee places/ })).toBeChecked();
 });
 
-test('"no coffee places at all" is the first highlight', async () => {
+test('the highlights are in a closed group, and "no coffee places at all" is the first', async () => {
   const { user } = await openApp();
-  const group = screen.getByRole('group', { name: 'Highlight blocks' });
+  const button = screen.getByRole('button', { name: 'Highlight blocks' });
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('switch', { name: 'Bus stop' })).not.toBeInTheDocument();
+  await user.click(button);
+  const group = await screen.findByRole('region', { name: 'Highlight blocks' });
   const first = within(group).getAllByRole('switch')[0]!;
   expect(first).toHaveAccessibleName('No coffee places at all');
   await user.click(first);
   expect(screen.getByText('244 blocks found')).toBeInTheDocument();
+  expect(button).toHaveTextContent('Highlight blocks (1)');
+});
+
+test('chosen highlights are open when the menu opens again', async () => {
+  const { user } = await openApp();
+  act(() => useStore.getState().toggleHighlight('bus'));
+  await user.click(screen.getByRole('button', { name: 'Close menu' }));
+  await user.click(screen.getByRole('button', { name: 'Open menu' }));
+  expect(screen.getByRole('switch', { name: 'Bus stop' })).toBeChecked();
 });
 
 test('socio-economic filters are in a closed group and can be combined', async () => {
@@ -102,6 +116,7 @@ test('chosen socio-economic filters are open when the menu opens again', async (
 
 test('says when no block matches', async () => {
   const { user } = await openApp();
+  await openHighlights(user);
   for (const name of ['Subway exit', 'Bus stop', /Large offices/, 'No specialty coffee'])
     await user.click(screen.getByRole('switch', { name }));
   expect(screen.getByText('65 blocks found')).toBeInTheDocument();

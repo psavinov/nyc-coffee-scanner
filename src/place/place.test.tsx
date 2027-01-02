@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { openApp } from '../../tests/app.tsx';
+import { openApp, openHighlights } from '../../tests/app.tsx';
 import { realModel as model } from '../../tests/real-data.ts';
 import { useStore } from '../state/store.ts';
 import { mapsUrl } from './links.ts';
@@ -134,6 +134,7 @@ test('an empty block says so', async () => {
 
 test('the list of blocks follows the filters and opens a block', async () => {
   const { user } = await openApp();
+  await openHighlights(user);
   await user.click(screen.getByRole('switch', { name: 'Subway exit' }));
   await user.click(screen.getByRole('button', { name: 'List of blocks' }));
   const list = await screen.findByRole('dialog', { name: 'List of blocks' });

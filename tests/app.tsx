@@ -73,6 +73,12 @@ export async function openApp(options: Options = {}) {
   return { user, ...mocks, ...view };
 }
 
+/** The highlights are in a closed part of the menu. */
+export async function openHighlights(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: /^Highlight blocks/ }));
+  await screen.findByRole('switch', { name: 'Bus stop' });
+}
+
 /** Clicks the map where the given features are. */
 export const clickMap = (...features: { layer: string; id?: string; point?: number[] }[]) =>
   act(async () =>

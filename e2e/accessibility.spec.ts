@@ -31,11 +31,11 @@ for (const theme of ['light', 'dark'] as const)
       await start(page);
       await check(page, 'start');
       await openMenu(page);
+      // The highlights, the figures, and the eight parts of the figures.
+      const parts = page.locator('.foldable button');
+      for (let i = 0; i < 10; i++) await parts.nth(i).click();
       await page.getByRole('switch').nth(1).click();
-      const stats = page.locator('.stats button');
-      await stats.first().click();
-      for (let i = 1; i < 9; i++) await stats.nth(i).click();
-      await page.locator('.stats input').first().click();
+      await page.locator('.foldable .foldable input').first().click();
       await check(page, 'menu');
       const windows = page
         .locator('.menu .mantine-Button-root:not([disabled])')
@@ -95,6 +95,8 @@ test('everything works with the keyboard only', async ({ page, browserName }) =>
     }
     throw new Error(`${name} cannot be reached`);
   };
+  await reach('Highlight blocks', 'button');
+  await page.keyboard.press('Enter');
   await reach('Subway exit', 'switch');
   await page.keyboard.press('Space');
   await expect(page.getByText('321 blocks found')).toBeVisible();

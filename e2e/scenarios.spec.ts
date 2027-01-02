@@ -1,4 +1,4 @@
-import { expect, isPhone, openMenu, openPlace, start, test } from './fixtures.ts';
+import { expect, isPhone, openHighlights, openMenu, openPlace, start, test } from './fixtures.ts';
 
 test('first visit: defaults, title, update date, and only the map provider is contacted', async ({
   page,
@@ -20,6 +20,7 @@ test('first visit: defaults, title, update date, and only the map provider is co
 test('filters are combined and cleared', async ({ page }) => {
   await start(page);
   await openMenu(page);
+  await openHighlights(page);
   await page.getByRole('switch', { name: 'No specialty coffee' }).click();
   await page.getByRole('switch', { name: 'Subway exit' }).click();
   await page.getByRole('switch', { name: /Large offices/ }).click();

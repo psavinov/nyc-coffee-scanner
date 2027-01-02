@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { clickMap, features, openApp } from '../../tests/app.tsx';
+import { clickMap, features, openApp, openHighlights } from '../../tests/app.tsx';
 import { fakeMap } from '../../tests/fake-map.tsx';
 import { realModel } from '../../tests/real-data.ts';
 import { useStore } from '../state/store.ts';
@@ -28,6 +28,7 @@ test('shows all blocks with colours and no place icons at first', async () => {
 
 test('hiding the colours keeps highlights and hides the legend', async () => {
   const { user } = await openApp();
+  await openHighlights(user);
   await user.click(screen.getByRole('switch', { name: 'Subway exit' }));
   expect([marks(1), marks(-1)]).toEqual([321, 874]);
   expect(screen.getByText('321 blocks found')).toBeInTheDocument();
