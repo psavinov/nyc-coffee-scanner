@@ -1,7 +1,7 @@
 {
   "name": "🗽 NYC Coffee Scanner ☕",
   "short_name": "NYC Coffee",
-  "description": "Coffee places in Manhattan and Brooklyn by block",
+  "description": "Coffee places in Manhattan, Brooklyn and Queens by block",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

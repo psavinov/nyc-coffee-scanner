@@ -1,6 +1,6 @@
 # 🗽 NYC Coffee Scanner ☕
 
-A map of coffee places in Manhattan and Brooklyn (from Greenpoint and Bushwick to Bay Ridge), block by block.
+A map of coffee places in Manhattan, Brooklyn and Queens, block by block.
 
 **https://psavinov.github.io/nyc-coffee-scanner/**
 
@@ -8,7 +8,9 @@ A map of coffee places in Manhattan and Brooklyn (from Greenpoint and Bushwick t
 
 ![The same map of Brooklyn](docs/brooklyn.png)
 
-- Two boroughs, chosen at the top of the menu: all of Manhattan, and the north and west of Brooklyn, from Greenpoint and Bushwick to Bay Ridge, with Bedford-Stuyvesant, Crown Heights and Park Slope.
+![The same map of Queens](docs/queens.png)
+
+- Three boroughs, chosen at the top of the menu: all of Manhattan; the north and west of Brooklyn, from Greenpoint and Bushwick to Bay Ridge, with Bedford-Stuyvesant, Crown Heights and Park Slope; and the west of Queens: Astoria, Long Island City, Sunnyside and Ridgewood.
 - Blocks are coloured by the number of places: 0 or unknown, 1–3, 4–7, 8–12, 13 or more.
 - Filters: type of place, neighbourhood, blocks without any coffee places, without specialty coffee, with a subway exit, a bus stop, large offices or shopping malls, and socio-economic figures: income, rent, condo prices, residents, age, jobs, subway riders and empty storefronts.
 - Search by name or address, place cards with a website and a Google Maps link, and private notes that stay in your browser.

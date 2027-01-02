@@ -1,6 +1,6 @@
 # Monthly update
 
-The commands work on Manhattan (`data`). For Brooklyn (`data/brooklyn`), add `--borough brooklyn` to each of them, for example `npm run data:build -- --source <blocks> --borough brooklyn`. Each borough has its own folder with block files. `data:verify` always checks both, and the list of chains in `data/chains.json` is shared.
+The commands work on Manhattan (`data`). For Brooklyn (`data/brooklyn`) and Queens (`data/queens`), add `--borough brooklyn` or `--borough queens` to each of them, for example `npm run data:build -- --source <blocks> --borough brooklyn`. Each borough has its own folder with block files. `data:verify` always checks all, and the list of chains in `data/chains.json` is shared.
 
 `<blocks>` is the folder with the block files (`INDEX.md` and one file for each block) after they were refreshed.
 
@@ -42,7 +42,7 @@ The commands work on Manhattan (`data`). For Brooklyn (`data/brooklyn`), add `--
    Commit `data` and push to `master`. The date in the menu changes only when the data changed.
    If everything was checked and nothing changed, `npm run data:touch` sets the date.
 
-   Some tests contain totals of the real data (for example 1184 blocks in Manhattan, 1431 in Brooklyn, or 296 specialty shops). Update them when the change is correct.
+   Some tests contain totals of the real data (for example 1184 blocks in Manhattan, 1431 in Brooklyn, 525 in Queens, or 296 specialty shops). Update them when the change is correct.
 
 ## Socio-economic figures
 
@@ -81,6 +81,7 @@ copy (
   where bbox.xmin between -74.0205 and -73.9060 and bbox.ymin between 40.6995 and 40.8805
     and websites is not null
     -- Brooklyn: xmin between -74.0450 and -73.8900 and ymin between 40.6050 and 40.7400
+    -- Queens:   xmin between -73.9700 and -73.8800 and ymin between 40.6850 and 40.7950
 ) to 'overture.ndjson' (format json)
 """)
 ```
