@@ -121,7 +121,7 @@
   "contact.website": "Sitio web",
   "sources.title": "Fuentes",
   "sources.how": "Cómo se recopilan los datos",
-  "sources.area": "El mapa cubre todo Manhattan. Entre las calles 1 y 101, una manzana abarca dos calles de alto y una avenida de ancho. En el resto, manzanas de tamaño similar siguen las calles reales.",
+  "sources.area": "El mapa cubre todo Manhattan. Una manzana suele abarcar unas dos calles de alto y una avenida de ancho. Donde las calles no forman una cuadrícula regular, manzanas de tamaño similar siguen las calles reales.",
   "sources.specialty": "«Especialidad» es nuestra valoración. Se basa en el tueste propio, un tostador reconocido, o café de filtro y de origen único. Las grandes cadenas cuentan como comunes.",
   "sources.other": "«Otros lugares con café» es una estimación según el tipo de lugar: panaderías, delis y restaurantes. No se comprobaron uno por uno.",
   "sources.excluded": "No se muestran los lugares cuya apertura no se pudo confirmar, las casas de té y postres ni los comedores de empleados.",
