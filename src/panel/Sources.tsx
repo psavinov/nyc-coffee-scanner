@@ -4,7 +4,7 @@ import { formatUpdate } from '../i18n/format.ts';
 import { useModel } from '../state/context.ts';
 import { useStore } from '../state/store.ts';
 
-const TEXTS = ['area', 'specialty', 'other', 'excluded', 'stats'] as const;
+const TEXTS = ['specialty', 'other', 'excluded', 'stats'] as const;
 const USED = [
   'doh',
   'nys',
@@ -23,7 +23,7 @@ const USED = [
 
 export function Sources() {
   const { t } = useTranslation();
-  const { meta } = useModel();
+  const { meta, borough } = useModel();
   const language = useStore((s) => s.language);
   const opened = useStore((s) => s.dialog === 'sources');
   const close = useStore((s) => s.close);
@@ -43,6 +43,7 @@ export function Sources() {
         <Title order={3} size="h4">
           {t('sources.how')}
         </Title>
+        <Text>{t(`sources.area.${borough}`)}</Text>
         {TEXTS.map((x) => (
           <Text key={x}>{t(`sources.${x}`)}</Text>
         ))}
@@ -51,7 +52,9 @@ export function Sources() {
         </Title>
         <List spacing={4}>
           {USED.map((x) => (
-            <List.Item key={x}>{t(`sources.${x}`)}</List.Item>
+            <List.Item key={x}>
+              {t(x === 'google' && borough === 'brooklyn' ? 'sources.web' : `sources.${x}`)}
+            </List.Item>
           ))}
         </List>
         <Text size="sm">{t('sources.license')}</Text>

@@ -40,7 +40,7 @@
         "properties": {
           "lat": {
             "type": "number",
-            "minimum": 40.7,
+            "minimum": 40.63,
             "maximum": 40.89
           },
           "lon": {

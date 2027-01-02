@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { features, openApp } from '../../tests/app.tsx';
-import { realModel } from '../../tests/real-data.ts';
+import { brooklynModel, realModel } from '../../tests/real-data.ts';
 import { useStore } from '../state/store.ts';
 import { MAX_LENGTH, sortNotes, useNotes, type Note } from './store.ts';
 
@@ -42,7 +42,12 @@ test('a note is added, shown with its date and kept in the browser', async () =>
   expect(screen.getByText(/^Added .*202\d/)).toBeInTheDocument();
   expect(screen.getByText('1 note')).toBeInTheDocument();
   expect(saved()).toMatchObject([
-    { placeId: place.id, placeName: place.name, text: '<b>Good</b> flat white' },
+    {
+      placeId: place.id,
+      borough: 'manhattan',
+      placeName: place.name,
+      text: '<b>Good</b> flat white',
+    },
   ]);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Add note' })).toHaveFocus());
 });
@@ -132,7 +137,7 @@ test('a full storage keeps the text and says so', async () => {
 
 test('the store refuses empty text and unknown notes', () => {
   useNotes.setState({ notes: [], deleted: null });
-  expect(useNotes.getState().add(place, '   ')).toBe(false);
+  expect(useNotes.getState().add(place, 'manhattan', '   ')).toBe(false);
   expect(useNotes.getState().remove('unknown')).toBe(false);
   expect(useNotes.getState().undo()).toBe(false);
 });
@@ -141,7 +146,7 @@ test('notes of another tab appear and are not overwritten', async () => {
   await openApp();
   const value = JSON.stringify({ version: 1, value: [note('from the other tab')] });
   localStorage.setItem(KEY, value);
-  expect(useNotes.getState().add(place, 'mine')).toBe(true);
+  expect(useNotes.getState().add(place, 'manhattan', 'mine')).toBe(true);
   expect(saved()).toHaveLength(2);
   act(() => void window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: value })));
   expect(useNotes.getState().notes).toHaveLength(1);
@@ -162,4 +167,23 @@ test('places with notes are marked on the map and listed in "My notes"', async (
   expect(await screen.findByRole('dialog', { name: place.name })).toHaveTextContent('here');
   act(() => useStore.getState().setShowPlaces(true));
   expect(features('places').filter((f) => f.properties['noted'])).toHaveLength(1);
+});
+
+test('a note of the other borough opens its place there', async () => {
+  const { user } = await openApp();
+  const far = brooklynModel.places[0]!;
+  have({ ...note('over the bridge', undefined, far.id), borough: 'brooklyn' }, note('here'));
+  await user.click(screen.getByRole('button', { name: 'My notes' }));
+  const list = await screen.findByRole('dialog', { name: 'My notes' });
+  expect(list).not.toHaveTextContent('no longer in the data');
+  await user.click(within(list).getByRole('button', { name: 'Old name, Brooklyn' }));
+  expect(await screen.findByRole('dialog', { name: far.name })).toHaveTextContent(
+    'over the bridge',
+  );
+  expect(useStore.getState().borough).toBe('brooklyn');
+  // Notes from before Brooklyn belong to Manhattan.
+  await user.click(screen.getByRole('button', { name: 'My notes' }));
+  const again = await screen.findByRole('dialog', { name: 'My notes' });
+  await user.click(within(again).getByRole('button', { name: 'Old name, Manhattan' }));
+  expect(await screen.findByRole('dialog', { name: place.name })).toHaveTextContent('here');
 });

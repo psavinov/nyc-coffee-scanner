@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
 import neighbourhoods from '../../data/neighbourhoods.json';
+import brooklyn from '../../data/brooklyn/neighbourhoods.json';
 import { LANGUAGES } from '../state/store.ts';
 import {
   formatArea,
@@ -51,17 +52,18 @@ describe.each(LANGUAGES)('texts in %s', (language) => {
   });
 
   test('has names of all neighbourhoods', () => {
-    for (const n of neighbourhoods) expect(n.name[language]).toBeTruthy();
+    for (const n of [...neighbourhoods, ...brooklyn]) expect(n.name[language]).toBeTruthy();
   });
 });
 
-test('translations differ from English, except for patterns', () => {
-  for (const language of ['ru', 'es'])
+test('translations differ from English, except for patterns and names', () => {
+  const names = { ru: [], es: ['borough.manhattan', 'borough.brooklyn'] };
+  for (const language of ['ru', 'es'] as const)
     expect(
       Object.entries(files[language]!)
         .filter(([k, v]) => v === files['en']![k])
         .map(([k]) => k),
-    ).toEqual(['legend.range']);
+    ).toEqual([...names[language], 'legend.range']);
 });
 
 test.each([

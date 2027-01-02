@@ -3,14 +3,12 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { App } from '../src/App.tsx';
-import { DATA_URLS } from '../src/data/load.ts';
-import type { DataFiles } from '../src/data/model.ts';
 import { applyLanguage } from '../src/i18n/index.ts';
 import { useNotes } from '../src/notes/store.ts';
 import { initialState, useStore } from '../src/state/store.ts';
 import { useNotice } from '../src/ui/notice.ts';
 import { fakeMap } from './fake-map.tsx';
-import { files } from './real-data.ts';
+import { fileAt } from './real-data.ts';
 
 export interface Options {
   phone?: boolean;
@@ -50,8 +48,7 @@ export function prepare({
   const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = String(input);
     if (offline(url)) return new Response('', { status: 503 });
-    const name = (Object.keys(DATA_URLS) as (keyof DataFiles)[]).find((k) => DATA_URLS[k] === url);
-    return Response.json(name ? files[name] : STYLE);
+    return Response.json(fileAt(url) ?? STYLE);
   });
   fakeMap.images.clear();
   fakeMap.easeTo.mockClear();

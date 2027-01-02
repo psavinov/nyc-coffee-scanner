@@ -51,6 +51,27 @@ test('language, theme and menu are remembered', () => {
   expect(initialState()).toMatchObject({ language: 'en', theme: null, menuOpen: true });
 });
 
+test('the borough is remembered, and settings from before Brooklyn are kept', () => {
+  expect(s().borough).toBe('manhattan');
+  s().setNeighbourhoods(['chelsea']);
+  s().toggleHighlight('bus');
+  s().openPlace('p');
+  s().setBorough('brooklyn');
+  expect(s()).toMatchObject({ borough: 'brooklyn', placeId: null });
+  expect(s().filters).toMatchObject({ neighbourhoods: [], highlights: ['bus'] });
+  expect(initialState().borough).toBe('brooklyn');
+  window.localStorage.setItem(
+    `${PREFIX}settings`,
+    '{"version":1,"value":{"language":"ru","theme":"dark","menuOpen":false}}',
+  );
+  expect(initialState()).toMatchObject({
+    borough: 'manhattan',
+    language: 'ru',
+    theme: 'dark',
+    menuOpen: false,
+  });
+});
+
 test('only one thing is open at a time', () => {
   s().openPlace('p');
   s().openBlock('b');

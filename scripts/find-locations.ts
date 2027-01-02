@@ -1,10 +1,12 @@
 /**
  * Replaces positions that came from Google by positions of the city: restaurant permits first, then the city geocoder.
- * npm run data:locate -- --source <folder with block files>
+ * npm run data:locate -- --source <folder with block files> [--borough brooklyn]
  */
 import { parseArgs } from 'node:util';
 import type { LocationsFile, PlaceIdsFile } from '../src/data/types.ts';
 import { normaliseAddress } from '../src/logic/text.ts';
+import type { Borough } from '../src/data/boroughs.ts';
+import { boroughOptions, CODES } from './lib/boroughs.ts';
 import { readData, writeData } from './lib/files.ts';
 import { distance, type Point } from './lib/geo.ts';
 import { load, type LoadedPlace } from './lib/load.ts';
@@ -24,11 +26,11 @@ export const getJson: Get = async (url) => {
   return r.json();
 };
 
-export async function permitPositions(get: Get): Promise<Map<string, Point>> {
+export async function permitPositions(get: Get, borough: Borough): Promise<Map<string, Point>> {
   const columns = 'building,street,latitude,longitude';
   const query = new URLSearchParams({
     $select: columns,
-    $where: 'boro="Manhattan"',
+    $where: `boro="${CODES[borough].name}"`,
     $group: columns,
     $limit: '50000',
   });
@@ -42,8 +44,11 @@ export async function permitPositions(get: Get): Promise<Map<string, Point>> {
   return map;
 }
 
-async function geocode(address: string, get: Get): Promise<Point | null> {
-  const query = new URLSearchParams({ text: `${address}, Manhattan, New York, NY`, size: '1' });
+async function geocode(address: string, get: Get, borough: Borough): Promise<Point | null> {
+  const query = new URLSearchParams({
+    text: `${address}, ${CODES[borough].name}, New York, NY`,
+    size: '1',
+  });
   const r = (await get(`${GEOCODER}?${query}`)) as {
     features?: { geometry: { coordinates: [number, number] } }[];
   };
@@ -57,6 +62,7 @@ export async function findLocations(
   places: LoadedPlace[],
   known: LocationsFile,
   get: Get = getJson,
+  borough: Borough = 'manhattan',
 ): Promise<{ locations: LocationsFile; missing: LoadedPlace[] }> {
   const locations: LocationsFile = {};
   const missing: LoadedPlace[] = [];
@@ -69,7 +75,7 @@ export async function findLocations(
   }
   if (!open.length) return { locations, missing };
 
-  const permits = await permitPositions(get);
+  const permits = await permitPositions(get, borough);
   const queue = [...open];
   const worker = async () => {
     for (let p = queue.shift(); p; p = queue.shift()) {
@@ -78,7 +84,7 @@ export async function findLocations(
       let point = address ? (permits.get(normaliseAddress(address)) ?? null) : null;
       if (address && (!point || distance(point, p) > LIMIT)) {
         source = 'geosearch';
-        point = await geocode(address, get);
+        point = await geocode(address, get, borough);
       }
       if (address && point && distance(point, p) <= LIMIT)
         locations[p.id] = { lat: round(point.lat), lon: round(point.lon), source, address };
@@ -95,14 +101,19 @@ export async function findLocations(
 export async function main(argv: string[], get: Get = getJson, log = console.log): Promise<void> {
   const { values } = parseArgs({
     args: argv,
-    options: { source: { type: 'string' }, data: { type: 'string', default: 'data' } },
+    options: {
+      source: { type: 'string' },
+      borough: { type: 'string' },
+      data: { type: 'string' },
+    },
   });
   if (!values.source) throw new Error('Give the folder with the block files: --source <folder>');
-  const { places, registry } = load(values.source, values.data);
-  const known = readData<LocationsFile>(values.data, 'locations', 'locations', {});
-  const { locations, missing } = await findLocations(places, known, get);
-  writeData(values.data, 'place-ids', registry satisfies PlaceIdsFile);
-  writeData(values.data, 'locations', locations);
+  const { borough, data } = boroughOptions(values);
+  const { places, registry } = load(values.source, data);
+  const known = readData<LocationsFile>(data, 'locations', 'locations', {});
+  const { locations, missing } = await findLocations(places, known, get, borough);
+  writeData(data, 'place-ids', registry satisfies PlaceIdsFile);
+  writeData(data, 'locations', locations);
   log(`${Object.keys(locations).length} positions, ${missing.length} missing`);
   for (const p of missing)
     log(`  ${p.id} ${p.name}, ${p.address} (block ${p.blockId}): add it to locations.json by hand`);

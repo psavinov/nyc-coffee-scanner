@@ -12,8 +12,15 @@ test('adds up the compressed size of each part', () => {
   writeFileSync(join(folder, 'index-a.js'), random(20_000));
   writeFileSync(join(folder, 'index-a.css'), random(10_000));
   writeFileSync(join(folder, 'places-a.json'), 'a'.repeat(100_000));
+  writeFileSync(join(folder, 'brooklyn-places-a.json'), random(7_000));
   writeFileSync(join(folder, 'maplibre-gl-worker-a.js'), random(5_000));
   const size = Object.fromEntries(measure(folder).map((r) => [r.name, r.kB]));
-  expect(size).toEqual({ 'Start (script and styles)': 30, Map: 0, 'Map worker': 5, Data: 0 });
+  expect(size).toEqual({
+    'Start (script and styles)': 30,
+    Map: 0,
+    'Map worker': 5,
+    'Data of Manhattan': 0,
+    'Data of Brooklyn': 7,
+  });
   rmSync(folder, { recursive: true });
 });

@@ -34,7 +34,19 @@ export default defineConfig({
   base: './',
   plugins: [react(), securityPolicy()],
   // Data files always stay separate files. Sizes are checked by scripts/check-size.ts.
-  build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 1200 },
+  build: {
+    assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        // The files of both boroughs have the same names.
+        assetFileNames: ({ originalFileNames }) =>
+          originalFileNames.some((f) => f.includes('data/brooklyn/'))
+            ? 'assets/brooklyn-[name]-[hash][extname]'
+            : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['tests/setup.ts'],

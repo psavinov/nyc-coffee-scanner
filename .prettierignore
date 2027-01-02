@@ -2,6 +2,6 @@ dist
 coverage
 plans
 package-lock.json
-data/*.json
+data/**/*.json
 src/data/types.ts
 tests/fixtures

@@ -7,7 +7,9 @@ export const LIMITS: { name: string; files: RegExp; kB: number }[] = [
   { name: 'Start (script and styles)', files: /^index-.*\.(js|css)$/, kB: 250 },
   { name: 'Map', files: /^(CoffeeMap|maplibre-gl)-(?!worker).*\.(js|css)$/, kB: 340 },
   { name: 'Map worker', files: /worker.*\.js$/, kB: 180 },
-  { name: 'Data', files: /\.json$/, kB: 340 },
+  // Only the data of one borough is loaded at a time.
+  { name: 'Data of Manhattan', files: /^(?!brooklyn-).*\.json$/, kB: 340 },
+  { name: 'Data of Brooklyn', files: /^brooklyn-.*\.json$/, kB: 220 },
 ];
 
 export function measure(folder: string): { name: string; kB: number; limit: number }[] {

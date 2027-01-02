@@ -36,7 +36,10 @@ export function Scanner() {
         open={isPhone ? phoneOpen : savedOpen}
         onChange={isPhone ? setPhoneOpen : setMenuOpen}
       />
-      <main className="map-area" aria-label={t('map.label')}>
+      <main
+        className="map-area"
+        aria-label={t('map.label', { borough: t(`borough.${model.borough}`) })}
+      >
         <Suspense
           fallback={
             <Center h="100%">

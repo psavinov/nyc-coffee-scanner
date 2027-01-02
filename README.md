@@ -1,6 +1,6 @@
 # 🗽 NYC Coffee Scanner ☕
 
-A map of coffee places in Manhattan, block by block.
+A map of coffee places in Manhattan and Brooklyn (from Greenpoint to 60th Street), block by block.
 
 **https://psavinov.github.io/nyc-coffee-scanner/**
 

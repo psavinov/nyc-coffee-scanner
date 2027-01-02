@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { boundsOf, viewBlocks, visiblePlaces } from '../logic/blocks.ts';
 import { useNotes } from '../notes/store.ts';
+import type { Borough } from '../data/boroughs.ts';
 import { useModel } from '../state/context.ts';
 import { useStore } from '../state/store.ts';
 import { useNotice } from '../ui/notice.ts';
@@ -27,7 +28,7 @@ import { OUTLINE } from './palette.ts';
 import { ANCHOR, fallbackStyle, loadStyle } from './style.ts';
 import './worker.ts';
 
-/** Manhattan is long: on a phone its ends must not lie under the title and the closed legend. */
+/** The boroughs are long: on a phone their ends must not lie under the title and the closed legend. */
 const PHONE_PADDING = { top: 70, bottom: 90, left: 10, right: 10 };
 
 export const PLACE_ZOOM = 16.5;
@@ -39,6 +40,14 @@ export function hasWebgl(): boolean {
     return false;
   }
 }
+
+/** The southwest end of Brooklyn must not lie under the legend, if there is room beside it. */
+const framePadding = (isPhone: boolean, borough: Borough) =>
+  isPhone
+    ? PHONE_PADDING
+    : borough === 'brooklyn' && window.innerWidth >= 1200
+      ? { top: 30, bottom: 30, left: 260, right: 30 }
+      : 30;
 
 /** Space that the card covers, so that the selected place stays visible. */
 const cardPadding = (isPhone: boolean) =>
@@ -131,6 +140,18 @@ function LiveMap({ isPhone }: { isPhone: boolean }) {
     });
   }, [place, ready, calm, isPhone]);
 
+  // Go to the other borough, if no place of it was opened from the notes.
+  const shown = useRef(model);
+  useEffect(() => {
+    if (!ready || shown.current === model) return;
+    shown.current = model;
+    if (!useStore.getState().placeId)
+      map.current?.fitBounds(bounds, {
+        padding: framePadding(isPhone, model.borough),
+        duration: 0,
+      });
+  }, [model, bounds, ready, isPhone]);
+
   // Go to the chosen neighbourhoods, or back to the whole area when the choice is removed.
   const chosen = filters.neighbourhoods;
   const moved = useRef(false);
@@ -183,7 +204,10 @@ function LiveMap({ isPhone }: { isPhone: boolean }) {
         ref={map}
         mapStyle={style}
         styleDiffing={false}
-        initialViewState={{ bounds, fitBoundsOptions: { padding: isPhone ? PHONE_PADDING : 30 } }}
+        initialViewState={{
+          bounds,
+          fitBoundsOptions: { padding: framePadding(isPhone, model.borough) },
+        }}
         maxBounds={[bounds[0] - 0.12, bounds[1] - 0.08, bounds[2] + 0.12, bounds[3] + 0.08]}
         minZoom={10}
         maxZoom={19}
@@ -205,7 +229,7 @@ function LiveMap({ isPhone }: { isPhone: boolean }) {
           'NavigationControl.ZoomIn': t('map.zoomIn'),
           'NavigationControl.ZoomOut': t('map.zoomOut'),
           'AttributionControl.ToggleAttribution': t('map.attribution'),
-          'Map.Title': t('map.label'),
+          'Map.Title': t('map.label', { borough: t(`borough.${model.borough}`) }),
         }}
       >
         <AttributionControl position="bottom-right" compact={false} />

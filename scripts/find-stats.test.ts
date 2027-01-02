@@ -89,12 +89,12 @@ test('median', () => {
 });
 
 test('reads only tracts of Manhattan with a value, and cuts the top', () => {
-  expect([...parseSurvey(survey(40_000, 250_001), 250_000)]).toEqual([
+  expect([...parseSurvey(survey(40_000, 250_001), '061', 250_000)]).toEqual([
     [A, 40_000],
     [B, 250_000],
   ]);
-  expect([...parseSurvey(survey(38.5, -666_666_666))]).toEqual([[A, 38.5]]);
-  expect(() => parseSurvey('x')).toThrow(/format/);
+  expect([...parseSurvey(survey(38.5, -666_666_666), '061')]).toEqual([[A, 38.5]]);
+  expect(() => parseSurvey('x', '061')).toThrow(/format/);
 });
 
 test('averages need enough homes, most of them with a value', () => {
@@ -113,7 +113,7 @@ test('averages need enough homes, most of them with a value', () => {
 
 test('jobs by census block of Manhattan', () => {
   const text = `w_geocode,C000,CA01\n${A}1000,12,3\n360470001001000,5,1\n`;
-  expect([...parseJobs(text)]).toEqual([[`${A}1000`, 12]]);
+  expect([...parseJobs(text, '061')]).toEqual([[`${A}1000`, 12]]);
 });
 
 test('Tuesdays to Thursdays of a month', () => {
@@ -130,9 +130,9 @@ test('reads all pages of the census', async () => {
     features: Array.from({ length: n }, () => census(A, 1, 1, [0, 0, 1, 1])),
   });
   const json = vi.fn().mockResolvedValueOnce(page(1000)).mockResolvedValueOnce(page(3));
-  expect(await getCensusBlocks(json)).toHaveLength(1003);
+  expect(await getCensusBlocks(json, '061')).toHaveLength(1003);
   expect(json.mock.calls[1]![0]).toContain('resultOffset=1000');
-  await expect(getCensusBlocks(async () => ({ error: {} }))).rejects.toThrow(/did not send/);
+  await expect(getCensusBlocks(async () => ({ error: {} }), '061')).rejects.toThrow(/did not send/);
 });
 
 const where = (x: number, y: number) => {

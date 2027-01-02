@@ -1,8 +1,12 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { openApp, prepare } from '../tests/app.tsx';
+import { features, openApp, prepare } from '../tests/app.tsx';
+import { brooklynModel, realModel } from '../tests/real-data.ts';
+import { fakeMap } from '../tests/fake-map.tsx';
 import { App } from './App.tsx';
+import { DATA_URLS } from './data/load.ts';
 import { useModel } from './state/context.ts';
+import { useStore } from './state/store.ts';
 import { ErrorBoundary } from './ui/ErrorBoundary.tsx';
 import { useNotice } from './ui/notice.ts';
 import { Providers } from './ui/Providers.tsx';
@@ -53,4 +57,50 @@ test('a message disappears after eight seconds, but not under the mouse', async 
   fireEvent.mouseLeave(text.closest('.notice')!);
   act(() => vi.advanceTimersByTime(8_000));
   expect(text).not.toBeInTheDocument();
+});
+
+const inBrooklyn = (lon: number, lat: number) => lon < -73.9 && lat < 40.745 && lat > 40.63;
+
+test('the other borough replaces the map, the search and the lists', async () => {
+  const { user, fetch } = await openApp();
+  const loaded = (b: 'manhattan' | 'brooklyn') =>
+    fetch.mock.calls.filter(([url]) => Object.values(DATA_URLS[b]).includes(String(url))).length;
+  expect([loaded('manhattan'), loaded('brooklyn')]).toEqual([5, 0]);
+  act(() => useStore.getState().setNeighbourhoods(['chelsea']));
+  fakeMap.fitBounds.mockClear();
+  await user.click(screen.getByRole('radio', { name: 'Brooklyn' }));
+  await waitFor(() => expect(features('blocks')).toHaveLength(brooklynModel.blocks.length));
+  expect([loaded('manhattan'), loaded('brooklyn')]).toEqual([5, 5]);
+  const [w, south, east, n] = fakeMap.fitBounds.mock.lastCall![0] as number[];
+  expect(inBrooklyn(w!, south!) && inBrooklyn(east!, n!)).toBe(true);
+  expect(
+    screen.getByRole('main', { name: 'Map of Brooklyn with coffee places by block' }),
+  ).toBeInTheDocument();
+  await user.type(screen.getByRole('combobox', { name: 'Search by name or address' }), 'kos kaffe');
+  expect(await screen.findByRole('option', { name: /Kos Kaffe/ })).toBeInTheDocument();
+  await user.click(screen.getByRole('radio', { name: 'Manhattan' }));
+  await waitFor(() => expect(features('blocks')).toHaveLength(realModel.blocks.length));
+  expect(screen.getByRole('combobox', { name: 'Search by name or address' })).toHaveValue('');
+});
+
+test('the old borough stays when the new one cannot be loaded', async () => {
+  const brooklyn = Object.values(DATA_URLS.brooklyn);
+  const { user } = await openApp({ offline: (url) => brooklyn.includes(url) });
+  await user.click(screen.getByRole('radio', { name: 'Brooklyn' }));
+  expect(await screen.findByText(/could not be loaded/)).toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: 'Manhattan' })).toBeChecked();
+  expect(features('blocks')).toHaveLength(realModel.blocks.length);
+  expect(useStore.getState().borough).toBe('manhattan');
+});
+
+test('the sources describe the borough that is shown', async () => {
+  const { user } = await openApp();
+  act(() => useStore.getState().setBorough('brooklyn'));
+  await waitFor(() => expect(features('blocks')).toHaveLength(brooklynModel.blocks.length));
+  await user.click(screen.getByRole('button', { name: 'Sources' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Sources' });
+  expect(dialog).toHaveTextContent('down to 60th Street');
+  expect(dialog).toHaveTextContent('Web search');
+  expect(dialog).not.toHaveTextContent('all of Manhattan');
+  expect(dialog).not.toHaveTextContent('Google Maps: checking');
 });

@@ -1,9 +1,12 @@
 import { create } from 'zustand';
+import { BOROUGHS, type Borough } from '../data/boroughs.ts';
 import { stored } from '../state/storage.ts';
 
 export interface Note {
   id: string;
   placeId: string;
+  /** Missing in notes from the time when there was only Manhattan. */
+  borough?: Borough;
   /** Kept for the case that the place leaves the data. */
   placeName: string;
   text: string;
@@ -19,6 +22,7 @@ const isNote = (v: unknown): v is Note => {
     typeof n === 'object' &&
     n !== null &&
     [n.id, n.placeId, n.placeName, n.text, n.createdAt].every((x) => typeof x === 'string') &&
+    (n.borough === undefined || BOROUGHS.includes(n.borough as Borough)) &&
     !Number.isNaN(Date.parse(n.createdAt as string))
   );
 };
@@ -37,7 +41,7 @@ interface NotesState {
   /** Text that is not saved yet, by place. */
   drafts: Record<string, string>;
   /** False when the browser refused to save. Nothing changes then. */
-  add(place: { id: string; name: string }, text: string): boolean;
+  add(place: { id: string; name: string }, borough: Borough, text: string): boolean;
   remove(id: string): boolean;
   /** Brings the last deleted note back. */
   undo(): boolean;
@@ -57,12 +61,13 @@ export const useNotes = create<NotesState>()((set, get) => {
     notes: storage.read(),
     deleted: null,
     drafts: {},
-    add: (place, text) => {
+    add: (place, borough, text) => {
       const clean = text.trim().slice(0, MAX_LENGTH);
       if (!clean) return false;
       const note: Note = {
         id: crypto.randomUUID(),
         placeId: place.id,
+        borough,
         placeName: place.name,
         text: clean,
         createdAt: new Date().toISOString(),

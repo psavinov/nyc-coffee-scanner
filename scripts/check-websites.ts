@@ -1,10 +1,11 @@
 /**
  * Requests every website and sorts the results. Changes no data, because many sites block scripts.
- * npm run data:check-links [-- --out <file>]
+ * npm run data:check-links [-- --out <file>] [--borough brooklyn]
  */
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import type { PlacesFile } from '../src/data/types.ts';
+import { boroughOptions } from './lib/boroughs.ts';
 import { readData } from './lib/files.ts';
 
 export type LinkState = 'works' | 'moved' | 'taken' | 'blocked' | 'dead';
@@ -65,9 +66,9 @@ export async function checkLinks(urls: string[], get: typeof fetch = fetch): Pro
 export async function main(argv: string[], get: typeof fetch = fetch, log = console.log) {
   const { values } = parseArgs({
     args: argv,
-    options: { out: { type: 'string' }, data: { type: 'string', default: 'data' } },
+    options: { out: { type: 'string' }, borough: { type: 'string' }, data: { type: 'string' } },
   });
-  const places = readData<PlacesFile>(values.data, 'places');
+  const places = readData<PlacesFile>(boroughOptions(values).data, 'places');
   const results = await checkLinks(
     places.flatMap((p) => (p.website ? [p.website] : [])),
     get,

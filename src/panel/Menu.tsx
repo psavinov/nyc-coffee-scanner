@@ -14,6 +14,7 @@ import {
   StatFilters,
   TypeFilter,
 } from './Filters.tsx';
+import { BoroughSwitch } from './BoroughSwitch.tsx';
 import { Search } from './Search.tsx';
 import { LanguageSelect, ThemeSelect, VisibilitySwitches } from './Tools.tsx';
 
@@ -121,14 +122,16 @@ export function Menu({ open, isPhone, onChange }: Props) {
 
 function MenuContent({ onLeave }: { onLeave: () => void }) {
   const { t } = useTranslation();
-  const { meta } = useModel();
+  const { meta, borough } = useModel();
   const language = useStore((s) => s.language);
   const openDialog = useStore((s) => s.openDialog);
   return (
     <>
       <div className="menu-body">
         <Stack gap="md">
-          <Search onChoose={onLeave} />
+          <BoroughSwitch />
+          {/* Starts empty in the other borough. */}
+          <Search key={borough} onChoose={onLeave} />
           <section aria-labelledby="filters-title">
             <Title order={2} size="h4" id="filters-title" mb="xs">
               {t('filters.title')}

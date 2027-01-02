@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { BOROUGHS, type Borough } from '../data/boroughs.ts';
 import type { PlaceType } from '../data/types.ts';
 import { rangesOf, type StatFilters, type StatName, type StatRange } from '../logic/stats.ts';
 import { stored } from './storage.ts';
@@ -29,6 +30,7 @@ export interface Filters {
 }
 
 interface Settings {
+  borough: Borough;
   language: Language;
   /** Null follows the system. */
   theme: Theme | null;
@@ -37,6 +39,7 @@ interface Settings {
 
 interface State {
   filters: Filters;
+  borough: Borough;
   language: Language;
   theme: Theme | null;
   menuOpen: boolean;
@@ -45,6 +48,8 @@ interface State {
   placeId: string | null;
   blockId: string | null;
   dialog: Dialog | null;
+  /** Closes what is open. The neighborhoods belong to the old borough, the other filters stay. */
+  setBorough(borough: Borough): void;
   setTypes(types: PlaceType[]): void;
   setNeighbourhoods(ids: string[]): void;
   setStat(name: StatName, ranges: StatRange[]): void;
@@ -73,6 +78,7 @@ const isSettings = (v: unknown): v is Settings => {
   return (
     typeof s === 'object' &&
     s !== null &&
+    BOROUGHS.includes(s.borough) &&
     LANGUAGES.includes(s.language) &&
     (s.theme === null || s.theme === 'light' || s.theme === 'dark') &&
     typeof s.menuOpen === 'boolean'
@@ -81,9 +87,11 @@ const isSettings = (v: unknown): v is Settings => {
 
 const settings = stored<Settings>({
   key: 'settings',
-  version: 1,
-  empty: { language: 'en', theme: null, menuOpen: true },
+  version: 2,
+  empty: { borough: 'manhattan', language: 'en', theme: null, menuOpen: true },
   isValid: isSettings,
+  // Version 1 had only Manhattan.
+  migrate: (old) => ({ borough: 'manhattan', ...(old as object) }),
 });
 
 export const initialState = () => ({
@@ -99,13 +107,19 @@ export const initialState = () => ({
 export const useStore = create<State>()((set, get) => {
   const save = (change: Partial<Settings>) => {
     set(change);
-    const { language, theme, menuOpen } = get();
-    settings.write({ language, theme, menuOpen });
+    const { borough, language, theme, menuOpen } = get();
+    settings.write({ borough, language, theme, menuOpen });
   };
   const filter = (change: Partial<Filters>) =>
     set((s) => ({ filters: { ...s.filters, ...change } }));
   return {
     ...initialState(),
+    setBorough: (borough) => {
+      if (borough === get().borough) return;
+      filter({ neighbourhoods: [] });
+      get().close();
+      save({ borough });
+    },
     setTypes: (types) => filter({ types: PLACE_TYPES.filter((t) => types.includes(t)) }),
     setNeighbourhoods: (neighbourhoods) => filter({ neighbourhoods }),
     setStat: (name, ranges) => {

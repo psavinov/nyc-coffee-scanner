@@ -108,3 +108,15 @@ test('contact and sources windows', async ({ page }) => {
   await page.getByRole('button', { name: 'Sources' }).click();
   await expect(page.getByRole('dialog', { name: 'Sources' })).toContainText('updated monthly');
 });
+
+test('Brooklyn is chosen, searched and remembered', async ({ page }) => {
+  await start(page);
+  await openMenu(page);
+  await page.getByText('Brooklyn', { exact: true }).click();
+  await expect(page.getByRole('main', { name: 'Map of Brooklyn' })).toBeVisible();
+  const card = await openPlace(page, 'kos kaffe', 'Kos Kaffe');
+  await expect(card).toContainText('251 5th Ave');
+  await page.reload();
+  await openMenu(page);
+  await expect(page.getByRole('radio', { name: 'Brooklyn' })).toBeChecked();
+});

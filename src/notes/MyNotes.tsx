@@ -17,6 +17,7 @@ export function MyNotes() {
   const returnFocus = useStore((s) => !s.placeId && !s.blockId);
   const close = useStore((s) => s.close);
   const openPlace = useStore((s) => s.openPlace);
+  const setBorough = useStore((s) => s.setBorough);
   const notes = useNotes((s) => s.notes);
   const groups = new Map<string, Note[]>();
   for (const n of sortNotes(notes)) groups.set(n.placeId, [...(groups.get(n.placeId) ?? []), n]);
@@ -34,6 +35,7 @@ export function MyNotes() {
         {groups.size === 0 && <Text>{t('notes.emptyAll')}</Text>}
         {[...groups].map(([id, list]) => {
           const place = model.placeById.get(id);
+          const borough = list[0]!.borough ?? 'manhattan';
           return (
             <section key={id} aria-label={place?.name ?? list[0]!.placeName}>
               {place ? (
@@ -46,6 +48,19 @@ export function MyNotes() {
                 >
                   {place.name}
                   {place.address && `, ${place.address}`}
+                </Anchor>
+              ) : borough !== model.borough ? (
+                <Anchor
+                  component="button"
+                  type="button"
+                  fw={600}
+                  ta="left"
+                  onClick={() => {
+                    setBorough(borough);
+                    openPlace(id);
+                  }}
+                >
+                  {list[0]!.placeName}, {t(`borough.${borough}`)}
                 </Anchor>
               ) : (
                 <>

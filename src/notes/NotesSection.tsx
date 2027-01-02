@@ -1,6 +1,7 @@
 import { Alert, Button, Group, Stack, Text, Textarea, Title } from '@mantine/core';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useModel } from '../state/context.ts';
 import { useNotice } from '../ui/notice.ts';
 import { NoteList } from './NoteList.tsx';
 import { MAX_LENGTH, sortNotes, useNotes } from './store.ts';
@@ -8,6 +9,7 @@ import { UndoDelete } from './UndoDelete.tsx';
 
 export function NotesSection({ place }: { place: { id: string; name: string } }) {
   const { t } = useTranslation();
+  const { borough } = useModel();
   const all = useNotes((s) => s.notes);
   const draft = useNotes((s) => s.drafts[place.id]);
   const { add, setDraft } = useNotes.getState();
@@ -30,7 +32,7 @@ export function NotesSection({ place }: { place: { id: string; name: string } })
   };
   const save = () => {
     if (!draft?.trim()) return;
-    if (!add(place, draft)) return setFailed(true);
+    if (!add(place, borough, draft)) return setFailed(true);
     show(t('notes.saved'));
     finish();
   };

@@ -1,11 +1,13 @@
 /**
  * Finds websites of places in the chain list, OpenStreetMap and Overture Places.
  * npm run data:websites -- --source <folder with block files> --overture <file.ndjson> [--review <file>]
+ *   [--borough brooklyn]
  * docs/monthly-update.md explains how to get the Overture file.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import type { ChainsFile, WebsitesFile } from '../src/data/types.ts';
+import { boroughOptions, CODES, readChains } from './lib/boroughs.ts';
 import { readData, today, writeData } from './lib/files.ts';
 import { load, type LoadedPlace } from './lib/load.ts';
 import {
@@ -19,7 +21,8 @@ import {
 } from './lib/match-website.ts';
 
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
-const QUERY = `[out:json][timeout:100];nwr(40.6995,-74.0205,40.8805,-73.9060)["name"][~"^(website|contact:website)$"~"."];out center tags;`;
+const query = (box: string) =>
+  `[out:json][timeout:100];nwr(${box})["name"][~"^(website|contact:website)$"~"."];out center tags;`;
 
 interface OsmElement {
   lat?: number;
@@ -158,10 +161,13 @@ export async function readPage(url: string, get: typeof fetch = fetch): Promise<
   }
 }
 
-export async function downloadOsm(get: typeof fetch = fetch): Promise<OsmElement[]> {
+export async function downloadOsm(
+  get: typeof fetch = fetch,
+  box = CODES.manhattan.box,
+): Promise<OsmElement[]> {
   const r = await get(OVERPASS, {
     method: 'POST',
-    body: new URLSearchParams({ data: QUERY }),
+    body: new URLSearchParams({ data: query(box) }),
     signal: AbortSignal.timeout(120_000),
     headers: { 'user-agent': 'osm-website-lookup/1.0' },
   });
@@ -176,25 +182,27 @@ export async function main(argv: string[], get: typeof fetch = fetch, log = cons
       source: { type: 'string' },
       overture: { type: 'string' },
       review: { type: 'string' },
-      data: { type: 'string', default: 'data' },
+      borough: { type: 'string' },
+      data: { type: 'string' },
     },
   });
   if (!values.source) throw new Error('Give the folder with the block files: --source <folder>');
-  const { places, registry } = load(values.source, values.data);
+  const { borough, data } = boroughOptions(values);
+  const { places, registry } = load(values.source, data);
   const candidates = [
-    ...fromOsm(await downloadOsm(get)),
+    ...fromOsm(await downloadOsm(get, CODES[borough].box)),
     ...(values.overture ? fromOverture(readFileSync(values.overture, 'utf8')) : []),
   ];
   const { websites, review } = await findWebsites(
     places,
-    readData<ChainsFile>(values.data, 'chains'),
+    readChains(data),
     candidates,
-    readData<WebsitesFile>(values.data, 'websites', 'websites', {}),
+    readData<WebsitesFile>(data, 'websites', 'websites', {}),
     today(),
     (url) => readPage(url, get),
   );
-  writeData(values.data, 'place-ids', registry);
-  writeData(values.data, 'websites', websites);
+  writeData(data, 'place-ids', registry);
+  writeData(data, 'websites', websites);
   if (values.review) writeFileSync(values.review, `${review.join('\n')}\n`);
   for (const type of ['specialty', 'regular', 'other'] as const) {
     const all = places.filter((p) => p.type === type);

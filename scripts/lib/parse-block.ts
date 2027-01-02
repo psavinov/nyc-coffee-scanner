@@ -246,7 +246,7 @@ export function parseIndex(text: string): IndexTotals {
 
 export function readSource(folder: string): { blocks: ParsedBlock[]; totals: IndexTotals } {
   const blocks = readdirSync(folder)
-    .filter((f) => /^(\d{3}-\d{3}|downtown|uptown)_.+\.md$/.test(f))
+    .filter((f) => /^(\d{3}-\d{3}|downtown|uptown|brooklyn)_.+\.md$/.test(f))
     .sort()
     .map((f) => parseBlock(f.slice(0, -3), readFileSync(`${folder}/${f}`, 'utf8')));
   return { blocks, totals: parseIndex(readFileSync(`${folder}/INDEX.md`, 'utf8')) };

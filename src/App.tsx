@@ -1,11 +1,15 @@
 import { Alert, Button, Center, Loader, Stack, Text, Title } from '@mantine/core';
-import { useEffect, useState } from 'react';
+
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { loadModel } from './data/load.ts';
 import type { Model } from './data/model.ts';
+import { i18n } from './i18n/index.ts';
 import { APP_NAME } from './name.ts';
 import { Scanner } from './Scanner.tsx';
 import { ModelContext } from './state/context.ts';
+import { useStore } from './state/store.ts';
+import { useNotice } from './ui/notice.ts';
 import { ErrorBoundary } from './ui/ErrorBoundary.tsx';
 import { Providers } from './ui/Providers.tsx';
 
@@ -13,19 +17,32 @@ type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; model: 
 
 function Content() {
   const { t } = useTranslation();
+  const borough = useStore((s) => s.borough);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<State>({ kind: 'loading' });
 
+  const shown = useRef<Model>(null);
   useEffect(() => {
+    if (shown.current?.borough === borough) return;
     let current = true;
-    loadModel().then(
-      (model) => current && setState({ kind: 'ready', model }),
-      () => current && setState({ kind: 'failed' }),
+    // The old borough stays on the screen until the new one is here.
+    loadModel(borough).then(
+      (model) => {
+        if (!current) return;
+        shown.current = model;
+        setState({ kind: 'ready', model });
+      },
+      () => {
+        if (!current) return;
+        if (!shown.current) return setState({ kind: 'failed' });
+        useStore.getState().setBorough(shown.current.borough);
+        useNotice.getState().show(i18n.t('common.loadFailed'));
+      },
     );
     return () => {
       current = false;
     };
-  }, [attempt]);
+  }, [attempt, borough]);
 
   if (state.kind === 'ready')
     return (

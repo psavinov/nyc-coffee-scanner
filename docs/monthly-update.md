@@ -1,5 +1,7 @@
 # Monthly update
 
+The commands work on Manhattan (`data`). For Brooklyn (`data/brooklyn`), add `--borough brooklyn` to each of them, for example `npm run data:build -- --source <blocks> --borough brooklyn`. Each borough has its own folder with block files. `data:verify` always checks both, and the list of chains in `data/chains.json` is shared.
+
 `<blocks>` is the folder with the block files (`INDEX.md` and one file for each block) after they were refreshed.
 
 1. **Positions of new places** (city permits and the city geocoder; known places are kept):
@@ -40,7 +42,7 @@
    Commit `data` and push to `master`. The date in the menu changes only when the data changed.
    If everything was checked and nothing changed, `npm run data:touch` sets the date.
 
-   Some tests contain totals of the real data (for example 1184 blocks or 296 specialty shops). Update them when the change is correct.
+   Some tests contain totals of the real data (for example 1184 blocks in Manhattan, 807 in Brooklyn, or 296 specialty shops). Update them when the change is correct.
 
 ## Socio-economic figures
 
@@ -50,15 +52,15 @@ npm run data:stats
 
 It takes about half a minute and writes `data/stats.json` and the update date. Run it after blocks were added or got another shape, and when a source has a newer period. The periods are in `PERIODS` in `scripts/find-stats.ts`; change the years in the texts `sources.*` together with them.
 
-| Figure                  | Source                                       | New data                 |
-| ----------------------- | -------------------------------------------- | ------------------------ |
-| Income, rent, age       | Census, American Community Survey            | December or January      |
-| Residents               | Census 2020                                  | after the census of 2030 |
-| Jobs                    | Census, LODES                                | once a year              |
-| Empty storefronts       | City, Storefronts Reported Vacant or Not     | once a year              |
-| Condo prices            | City, rolling and annualized sales, tax roll | every month              |
-| Subway riders           | MTA, hourly ridership                        | every week               |
-| Pedestrians (50 blocks) | City, bi-annual counts                       | May and October          |
+| Figure                   | Source                                       | New data                 |
+| ------------------------ | -------------------------------------------- | ------------------------ |
+| Income, rent, age        | Census, American Community Survey            | December or January      |
+| Residents                | Census 2020                                  | after the census of 2030 |
+| Jobs                     | Census, LODES                                | once a year              |
+| Empty storefronts        | City, Storefronts Reported Vacant or Not     | once a year              |
+| Condo prices             | City, rolling and annualized sales, tax roll | every month              |
+| Subway riders            | MTA, hourly ridership                        | every week               |
+| Pedestrians (few blocks) | City, bi-annual counts                       | May and October          |
 
 Hotels are not collected: remove them from the block files before the import.
 
@@ -78,6 +80,7 @@ copy (
   from read_parquet('s3://overturemaps-us-west-2/release/<release>/theme=places/type=place/*')
   where bbox.xmin between -74.0205 and -73.9060 and bbox.ymin between 40.6995 and 40.8805
     and websites is not null
+    -- Brooklyn: xmin between -74.0350 and -73.9200 and ymin between 40.6340 and 40.7400
 ) to 'overture.ndjson' (format json)
 """)
 ```

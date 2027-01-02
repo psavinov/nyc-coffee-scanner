@@ -3,6 +3,7 @@
  * npm run data:build -- --source <folder with block files> [--accept-new]
  * npm run data:verify    checks the JSON in the repository without the block files
  * npm run data:touch     sets the update date to now
+ * All of them work on Manhattan, or with --borough brooklyn on Brooklyn.
  */
 import { parseArgs } from 'node:util';
 import type {
@@ -18,6 +19,7 @@ import type {
   WebsitesFile,
 } from '../src/data/types.ts';
 import { needsLocation } from './find-locations.ts';
+import { boroughOptions, readChains } from './lib/boroughs.ts';
 import { readData, writeData } from './lib/files.ts';
 import { distance } from './lib/geo.ts';
 import { load } from './lib/load.ts';
@@ -170,8 +172,8 @@ export function verifyFolder(folder: string, log = console.log): void {
       .filter((e) => !e.retiredOn)
       .map((e) => e.id),
   );
-  readData(folder, 'chains');
-  readData(folder, 'locations');
+  readChains(folder);
+  readData(folder, 'locations', 'locations', {});
   readData(folder, 'websites');
   readData(folder, 'websites', 'websites.manual');
   const blocks = readData<BlocksFile>(folder, 'blocks');
@@ -195,20 +197,22 @@ export function main(argv: string[], log = console.log): void {
     allowPositionals: true,
     options: {
       source: { type: 'string' },
-      data: { type: 'string', default: 'data' },
+      borough: { type: 'string' },
+      data: { type: 'string' },
       'accept-new': { type: 'boolean', default: false },
     },
   });
-  if (positionals[0] === 'verify') return verifyFolder(values.data, log);
+  const { data } = boroughOptions(values);
+  if (positionals[0] === 'verify') return verifyFolder(data, log);
   if (positionals[0] === 'touch') {
-    writeData(values.data, 'meta', {
-      ...readData<MetaFile>(values.data, 'meta'),
+    writeData(data, 'meta', {
+      ...readData<MetaFile>(data, 'meta'),
       updatedAt: now(),
     });
     return log(`Update date: ${now()}`);
   }
   if (!values.source) throw new Error('Give the folder with the block files: --source <folder>');
-  build(values.source, values.data, values['accept-new'], log);
+  build(values.source, data, values['accept-new'], log);
 }
 
 if (import.meta.main) {

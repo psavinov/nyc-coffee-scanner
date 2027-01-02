@@ -1,3 +1,4 @@
+import type { Borough } from './boroughs.ts';
 import type {
   Block,
   BlocksFile,
@@ -19,6 +20,7 @@ export interface DataFiles {
 
 /** All data with lookups that are built once. */
 export interface Model extends DataFiles {
+  borough: Borough;
   blockById: ReadonlyMap<string, Block>;
   placeById: ReadonlyMap<string, Place>;
   neighbourhoodById: ReadonlyMap<string, Neighbourhood>;
@@ -27,11 +29,12 @@ export interface Model extends DataFiles {
 
 const byId = <T extends { id: string }>(items: T[]) => new Map(items.map((x) => [x.id, x]));
 
-export function createModel(files: DataFiles): Model {
+export function createModel(borough: Borough, files: DataFiles): Model {
   const placesByBlock = new Map<string, Place[]>(files.blocks.map((b) => [b.id, []]));
   for (const p of files.places) placesByBlock.get(p.blockId)?.push(p);
   return {
     ...files,
+    borough,
     blockById: byId(files.blocks),
     placeById: byId(files.places),
     neighbourhoodById: byId(files.neighbourhoods),

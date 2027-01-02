@@ -1,6 +1,6 @@
 /**
  * Collects social and economic figures for every block from public sources.
- * npm run data:stats
+ * npm run data:stats [-- --borough brooklyn]
  *
  * Income, rent and age come from census tracts of about four blocks and not from the smaller block groups: those
  * have no value for a quarter of Manhattan and a typical margin of error of 46% (tracts: 30% for the income).
@@ -8,8 +8,10 @@
 import { parseArgs } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import type { BlocksFile, MetaFile, StatsFile } from '../src/data/types.ts';
+import type { Borough } from '../src/data/boroughs.ts';
 import { getJson } from './find-locations.ts';
 import { Areas, type Position, type Shape } from './lib/areas.ts';
+import { boroughOptions, CODES } from './lib/boroughs.ts';
 import { readData, writeData } from './lib/files.ts';
 
 /** The periods of the sources. Change them together with the texts `sources.*` of the application. */
@@ -97,20 +99,25 @@ export function median(values: readonly number[]): number {
   return sorted.length % 2 ? sorted[half]! : (sorted[half - 1]! + sorted[half]!) / 2;
 }
 
-/** Values by census tract of Manhattan. Negative values mean "not published". */
-export function parseSurvey(text: string, top = Infinity): Map<string, number> {
+/** Values by census tract of a county. Negative values mean "not published". */
+export function parseSurvey(text: string, county: string, top = Infinity): Map<string, number> {
   const map = new Map<string, number>();
-  for (const [, tract, value] of text.matchAll(/^1400000US(36061\d{6})\|(-?[\d.]*)\|/gm))
+  for (const [, tract, value] of text.matchAll(
+    new RegExp(`^1400000US(36${county}\\d{6})\\|(-?[\\d.]*)\\|`, 'gm'),
+  ))
     if (Number(value) > 0) map.set(tract!, Math.min(Number(value), top));
   if (!map.size) throw new Error('The survey has no values: has its format changed?');
   return map;
 }
 
-export async function getCensusBlocks(json: Sources['json']): Promise<CensusBlock[]> {
+export async function getCensusBlocks(
+  json: Sources['json'],
+  county: string,
+): Promise<CensusBlock[]> {
   const all: CensusBlock[] = [];
   for (;;) {
     const query = new URLSearchParams({
-      where: "STATE='36' AND COUNTY='061'",
+      where: `STATE='36' AND COUNTY='${county}'`,
       outFields: 'GEOID,HU100,POP100,INTPTLAT,INTPTLON',
       outSR: '4326',
       geometryPrecision: '6',
@@ -127,9 +134,12 @@ export async function getCensusBlocks(json: Sources['json']): Promise<CensusBloc
 }
 
 /** Jobs by census block: the first two columns are the block and all jobs. */
-export const parseJobs = (text: string) =>
+export const parseJobs = (text: string, county: string) =>
   new Map(
-    [...text.matchAll(/^(36061\d{10}),(\d+),/gm)].map(([, block, jobs]) => [block!, Number(jobs)]),
+    [...text.matchAll(new RegExp(`^(36${county}\\d{10}),(\\d+),`, 'gm'))].map(([, block, jobs]) => [
+      block!,
+      Number(jobs),
+    ]),
   );
 
 /** The average of the tracts of a block, by the number of homes or people that the block has in each. */
@@ -151,13 +161,14 @@ export function average(
   return all >= min && known >= all / 2 ? sum / known : null;
 }
 
-async function fromCensus({ json, text }: Sources, areas: Areas) {
+async function fromCensus({ json, text }: Sources, areas: Areas, borough: Borough) {
+  const { county } = CODES[borough];
   const [census, income, rent, age, jobsByBlock] = await Promise.all([
-    getCensusBlocks(json),
-    text(`${SURVEY}b19013.dat`).then((x) => parseSurvey(x, TOP.income)),
-    text(`${SURVEY}b25064.dat`).then((x) => parseSurvey(x, TOP.rent)),
-    text(`${SURVEY}b01002.dat`).then((x) => parseSurvey(x)),
-    text(JOBS).then(parseJobs),
+    getCensusBlocks(json, county),
+    text(`${SURVEY}b19013.dat`).then((x) => parseSurvey(x, county, TOP.income)),
+    text(`${SURVEY}b25064.dat`).then((x) => parseSurvey(x, county, TOP.rent)),
+    text(`${SURVEY}b01002.dat`).then((x) => parseSurvey(x, county)),
+    text(JOBS).then((x) => parseJobs(x, county)),
   ]);
   const homes = new Map<string, Map<string, number>>();
   const people = new Map<string, Map<string, number>>();
@@ -200,17 +211,17 @@ export function midweeks(month: string): [string, string][] {
   }
 }
 
-async function fromSubway({ json }: Sources, areas: Areas) {
+async function fromSubway({ json }: Sources, areas: Areas, borough: Borough) {
   const weeks = midweeks(PERIODS.riders);
   const [exits, ...counts] = await Promise.all([
     rows(json, `${STATE}i9wp-a4ja`, {
       select: 'complex_id,entrance_latitude,entrance_longitude',
-      where: "borough='M'",
+      where: `borough='${CODES[borough].subway}'`,
     }),
     ...weeks.map(([from, to]) =>
       rows(json, `${STATE}5wq4-mkjj`, {
         select: 'station_complex_id,sum(ridership) as riders',
-        where: `borough='Manhattan' AND transit_mode='subway' AND transit_timestamp>='${from}T00:00:00' AND transit_timestamp<'${to}T00:00:00'`,
+        where: `borough='${CODES[borough].name}' AND transit_mode='subway' AND transit_timestamp>='${from}T00:00:00' AND transit_timestamp<'${to}T00:00:00'`,
         group: 'station_complex_id',
       }),
     ),
@@ -230,10 +241,10 @@ async function fromSubway({ json }: Sources, areas: Areas) {
   };
 }
 
-async function fromStorefronts({ json }: Sources, areas: Areas) {
+async function fromStorefronts({ json }: Sources, areas: Areas, borough: Borough) {
   const found = await rows(json, `${CITY}92iy-9c3n`, {
     select: 'latitude,longitude,vacant_on_12_31',
-    where: `borough='MANHATTAN' AND reporting_year='${PERIODS.storefronts}' AND vacant_on_12_31 IS NOT NULL`,
+    where: `borough='${CODES[borough].name.toUpperCase()}' AND reporting_year='${PERIODS.storefronts}' AND vacant_on_12_31 IS NOT NULL`,
   });
   const all = new Map<string, number>();
   const empty = new Map<string, number>();
@@ -258,20 +269,21 @@ async function fromStorefronts({ json }: Sources, areas: Areas) {
 }
 
 /** Sales have no size, and the tax roll has. Both name the tax block and the lot. */
-async function fromSales({ json }: Sources, areas: Areas) {
+async function fromSales({ json }: Sources, areas: Areas, borough: Borough) {
   const { from, to } = PERIODS.sales;
-  const where = `borough='1' AND (building_class_category like '%CONDOS - %APARTMENTS%' OR building_class_category like '15 CONDOS%') AND sale_date>='${from}' AND sale_date<='${to}T23:59:59'`;
+  const { number: code, lots } = CODES[borough];
+  const where = `borough='${code}' AND (building_class_category like '%CONDOS - %APARTMENTS%' OR building_class_category like '15 CONDOS%') AND sale_date>='${from}' AND sale_date<='${to}T23:59:59'`;
   const columns = 'block,lot,sale_price,sale_date';
   const [older, newer, sizes, taxBlocks] = await Promise.all([
     rows(json, `${CITY}w2pb-icbu`, { select: `${columns},latitude,longitude`, where }),
     rows(json, `${CITY}usep-8jbt`, { select: columns, where }),
     rows(json, `${CITY}8y4t-faws`, {
       select: 'block,lot,gross_sqft',
-      where: `boro='1' AND year='${PERIODS.taxRoll.year}' AND period='${PERIODS.taxRoll.period}' AND lot>='1001' AND lot<='9999' AND gross_sqft>'0'`,
+      where: `boro='${code}' AND year='${PERIODS.taxRoll.year}' AND period='${PERIODS.taxRoll.period}' AND lot>='1001' AND lot<='9999' AND gross_sqft>'0'`,
     }),
     rows(json, `${CITY}64uk-42ks`, {
       select: 'block,avg(latitude) as lat,avg(longitude) as lon',
-      where: "borough='MN' AND latitude IS NOT NULL",
+      where: `borough='${lots}' AND latitude IS NOT NULL`,
       group: 'block',
     }),
   ]);
@@ -309,11 +321,11 @@ async function fromSales({ json }: Sources, areas: Areas) {
   };
 }
 
-async function fromStreets({ json }: Sources, areas: Areas) {
+async function fromStreets({ json }: Sources, areas: Areas, borough: Borough) {
   const column = PERIODS.pedestrians;
   const found = (await rows(json, `${CITY}cqsj-cfgu`, {
     select: `the_geom,${column}`,
-    where: `borough='Manhattan' AND ${column} IS NOT NULL`,
+    where: `borough='${CODES[borough].name}' AND ${column} IS NOT NULL`,
   })) as unknown as { the_geom: { coordinates: Position }; [column: string]: unknown }[];
   const people = new Map<string, number>();
   for (const r of found)
@@ -322,14 +334,18 @@ async function fromStreets({ json }: Sources, areas: Areas) {
   return (id: string) => ({ pedestrians: people.get(id) ?? null });
 }
 
-export async function findStats(blocks: BlocksFile, sources: Sources): Promise<StatsFile> {
+export async function findStats(
+  blocks: BlocksFile,
+  sources: Sources,
+  borough: Borough = 'manhattan',
+): Promise<StatsFile> {
   const areas = new Areas(blocks);
   const [census, subway, storefronts, sales, streets] = await Promise.all([
-    fromCensus(sources, areas),
-    fromSubway(sources, areas),
-    fromStorefronts(sources, areas),
-    fromSales(sources, areas),
-    fromStreets(sources, areas),
+    fromCensus(sources, areas, borough),
+    fromSubway(sources, areas, borough),
+    fromStorefronts(sources, areas, borough),
+    fromSales(sources, areas, borough),
+    fromStreets(sources, areas, borough),
   ]);
   return Object.fromEntries(
     blocks.map(({ id }): [string, Stats] => {
@@ -358,19 +374,20 @@ export async function main(
 ): Promise<void> {
   const { values } = parseArgs({
     args: argv,
-    options: { data: { type: 'string', default: 'data' } },
+    options: { borough: { type: 'string' }, data: { type: 'string' } },
   });
-  const blocks = readData<BlocksFile>(values.data, 'blocks');
-  const stats = await findStats(blocks, sources);
+  const { borough, data } = boroughOptions(values);
+  const blocks = readData<BlocksFile>(data, 'blocks');
+  const stats = await findStats(blocks, sources, borough);
   const all = Object.values(stats);
   for (const name of Object.keys(all[0]!) as (keyof Stats)[]) {
     const known = all.filter((s) => s[name] !== null && s[name] !== 0).length;
     if (!known) throw new Error(`No block has a value for "${name}": has the source changed?`);
     log(`${name}: ${known} of ${blocks.length} blocks`);
   }
-  if (!writeData(values.data, 'stats', stats)) return log('Nothing changed');
+  if (!writeData(data, 'stats', stats)) return log('Nothing changed');
   const updatedAt = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-  writeData(values.data, 'meta', { ...readData<MetaFile>(values.data, 'meta'), updatedAt });
+  writeData(data, 'meta', { ...readData<MetaFile>(data, 'meta'), updatedAt });
   log('File written');
 }
 
