@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+
+// The first test of a file also loads the map code, which takes over a second on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 vi.mock('@vis.gl/react-maplibre', () => import('./fake-map.tsx'));
 vi.mock('maplibre-gl', () => ({ setWorkerUrl: () => {} }));
