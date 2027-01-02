@@ -1,7 +1,7 @@
 /**
  * Finds websites of places in the chain list, OpenStreetMap and Overture Places.
  * npm run data:websites -- --source <folder with block files> --overture <file.ndjson> [--review <file>]
- *   [--borough brooklyn]
+ *   [--borough brooklyn|queens]
  * docs/monthly-update.md explains how to get the Overture file.
  */
 import { readFileSync, writeFileSync } from 'node:fs';

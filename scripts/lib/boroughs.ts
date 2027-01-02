@@ -35,6 +35,15 @@ export const CODES: Record<
     subway: 'B',
     box: '40.6050,-74.0450,40.7400,-73.8900',
   },
+  queens: {
+    folder: 'data/queens',
+    name: 'Queens',
+    county: '081',
+    number: '4',
+    lots: 'QN',
+    subway: 'Q',
+    box: '40.6850,-73.9700,40.7950,-73.8800',
+  },
 };
 
 /** The option --borough, and --data for another folder than the usual one. */

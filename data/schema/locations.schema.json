@@ -19,7 +19,7 @@
       "lon": {
         "type": "number",
         "minimum": -74.05,
-        "maximum": -73.89
+        "maximum": -73.88
       },
       "source": {
         "enum": ["doh", "geosearch", "manual"]

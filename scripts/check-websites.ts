@@ -1,6 +1,6 @@
 /**
  * Requests every website and sorts the results. Changes no data, because many sites block scripts.
- * npm run data:check-links [-- --out <file>] [--borough brooklyn]
+ * npm run data:check-links [-- --out <file>] [--borough brooklyn|queens]
  */
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';

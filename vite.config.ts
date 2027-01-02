@@ -39,11 +39,11 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
-        // The files of both boroughs have the same names.
-        assetFileNames: ({ originalFileNames }) =>
-          originalFileNames.some((f) => f.includes('data/brooklyn/'))
-            ? 'assets/brooklyn-[name]-[hash][extname]'
-            : 'assets/[name]-[hash][extname]',
+        // The files of all boroughs have the same names.
+        assetFileNames: ({ originalFileNames }) => {
+          const borough = /data\/(brooklyn|queens)\//.exec(originalFileNames.join())?.[1];
+          return `assets/${borough ? `${borough}-` : ''}[name]-[hash][extname]`;
+        },
       },
     },
   },

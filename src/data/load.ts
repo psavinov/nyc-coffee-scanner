@@ -7,7 +7,12 @@ import blocks from '../../data/blocks.json?url';
 import meta from '../../data/meta.json?url';
 import neighbourhoods from '../../data/neighbourhoods.json?url';
 import places from '../../data/places.json?url';
+import queensBlocks from '../../data/queens/blocks.json?url';
+import queensMeta from '../../data/queens/meta.json?url';
+import queensNeighbourhoods from '../../data/queens/neighbourhoods.json?url';
+import queensPlaces from '../../data/queens/places.json?url';
 import stats from '../../data/stats.json?url';
+import queensStats from '../../data/queens/stats.json?url';
 import type { Borough } from './boroughs.ts';
 import { createModel, type DataFiles, type Model } from './model.ts';
 
@@ -20,6 +25,13 @@ export const DATA_URLS: Record<Borough, Record<keyof DataFiles, string>> = {
     neighbourhoods: brooklynNeighbourhoods,
     meta: brooklynMeta,
     stats: brooklynStats,
+  },
+  queens: {
+    blocks: queensBlocks,
+    places: queensPlaces,
+    neighbourhoods: queensNeighbourhoods,
+    meta: queensMeta,
+    stats: queensStats,
   },
 };
 

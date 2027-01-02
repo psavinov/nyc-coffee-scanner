@@ -53,7 +53,7 @@ export function Sources() {
         <List spacing={4}>
           {USED.map((x) => (
             <List.Item key={x}>
-              {t(x === 'google' && borough === 'brooklyn' ? 'sources.web' : `sources.${x}`)}
+              {t(x === 'google' && borough !== 'manhattan' ? 'sources.web' : `sources.${x}`)}
             </List.Item>
           ))}
         </List>

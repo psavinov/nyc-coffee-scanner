@@ -10,6 +10,7 @@ const serve = (status = 200) =>
 test.each([
   ['manhattan', 1184, 3900],
   ['brooklyn', 1431, 2700],
+  ['queens', 525, 801],
 ] as const)('loads the files of %s and builds lookups', async (borough, blocks, places) => {
   const fetch = serve();
   const model = await loadModel(borough);

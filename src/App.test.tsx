@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { features, openApp, prepare } from '../tests/app.tsx';
-import { brooklynModel, realModel } from '../tests/real-data.ts';
+import { brooklynModel, queensModel, realModel } from '../tests/real-data.ts';
 import { fakeMap } from '../tests/fake-map.tsx';
 import { App } from './App.tsx';
 import { DATA_URLS } from './data/load.ts';
@@ -93,13 +93,16 @@ test('the old borough stays when the new one cannot be loaded', async () => {
   expect(useStore.getState().borough).toBe('manhattan');
 });
 
-test('the sources describe the borough that is shown', async () => {
+test.each([
+  ['brooklyn', brooklynModel, 'Sunset Park and Bay Ridge'],
+  ['queens', queensModel, 'Long Island City, Sunnyside and Ridgewood'],
+] as const)('the sources describe %s when it is shown', async (borough, model, area) => {
   const { user } = await openApp();
-  act(() => useStore.getState().setBorough('brooklyn'));
-  await waitFor(() => expect(features('blocks')).toHaveLength(brooklynModel.blocks.length));
+  act(() => useStore.getState().setBorough(borough));
+  await waitFor(() => expect(features('blocks')).toHaveLength(model.blocks.length));
   await user.click(screen.getByRole('button', { name: 'Sources' }));
   const dialog = await screen.findByRole('dialog', { name: 'Sources' });
-  expect(dialog).toHaveTextContent('Sunset Park and Bay Ridge');
+  expect(dialog).toHaveTextContent(area);
   expect(dialog).toHaveTextContent('Web search');
   expect(dialog).not.toHaveTextContent('all of Manhattan');
   expect(dialog).not.toHaveTextContent('Google Maps: checking');

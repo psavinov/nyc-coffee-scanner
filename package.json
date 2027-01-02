@@ -23,7 +23,7 @@
     "data:websites": "node scripts/find-websites.ts",
     "data:stats": "node scripts/find-stats.ts",
     "data:build": "node scripts/build-data.ts",
-    "data:verify": "node scripts/build-data.ts verify && node scripts/build-data.ts verify --borough brooklyn",
+    "data:verify": "node scripts/build-data.ts verify && node scripts/build-data.ts verify --borough brooklyn && node scripts/build-data.ts verify --borough queens",
     "data:touch": "node scripts/build-data.ts touch",
     "data:check-links": "node scripts/check-websites.ts"
   },

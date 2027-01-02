@@ -17,10 +17,12 @@ const readFolder = (folder: string): DataFiles => {
 export const filesOf: Record<Borough, DataFiles> = {
   manhattan: readFolder('data'),
   brooklyn: readFolder('data/brooklyn'),
+  queens: readFolder('data/queens'),
 };
 export const files = filesOf.manhattan;
 export const realModel = createModel('manhattan', files);
 export const brooklynModel = createModel('brooklyn', filesOf.brooklyn);
+export const queensModel = createModel('queens', filesOf.queens);
 
 /** The data file at an address of the built application. */
 export function fileAt(url: string) {

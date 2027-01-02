@@ -109,14 +109,18 @@ test('contact and sources windows', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Sources' })).toContainText('updated monthly');
 });
 
-test('Brooklyn is chosen, searched and remembered', async ({ page }) => {
-  await start(page);
-  await openMenu(page);
-  await page.getByText('Brooklyn', { exact: true }).click();
-  await expect(page.getByRole('main', { name: 'Map of Brooklyn' })).toBeVisible();
-  const card = await openPlace(page, 'kos kaffe', 'Kos Kaffe');
-  await expect(card).toContainText('251 5th Ave');
-  await page.reload();
-  await openMenu(page);
-  await expect(page.getByRole('radio', { name: 'Brooklyn' })).toBeChecked();
-});
+for (const [borough, query, place, address] of [
+  ['Brooklyn', 'kos kaffe', 'Kos Kaffe', '251 5th Ave'],
+  ['Queens', 'mighty oak', 'Mighty Oak Roasters', '28-01 24th Ave'],
+] as const)
+  test(`${borough} is chosen, searched and remembered`, async ({ page }) => {
+    await start(page);
+    await openMenu(page);
+    await page.getByText(borough, { exact: true }).click();
+    await expect(page.getByRole('main', { name: `Map of ${borough}` })).toBeVisible();
+    const card = await openPlace(page, query, place);
+    await expect(card).toContainText(address);
+    await page.reload();
+    await openMenu(page);
+    await expect(page.getByRole('radio', { name: borough })).toBeChecked();
+  });

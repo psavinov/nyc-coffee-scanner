@@ -11,10 +11,11 @@ test('the borough decides the folder, unless another one is given', () => {
     data: 'data/brooklyn',
   });
   expect(boroughOptions({ borough: 'brooklyn', data: 'x' }).data).toBe('x');
-  expect(() => boroughOptions({ borough: 'queens' })).toThrow('manhattan or brooklyn');
+  expect(() => boroughOptions({ borough: 'bronx' })).toThrow('manhattan or brooklyn or queens');
 });
 
-test('both boroughs use the same chains', () => {
+test('all boroughs use the same chains', () => {
+  expect(readChains('data/queens')).toEqual(readChains('data'));
   expect(readChains('data/brooklyn')).toEqual(readChains('data'));
 });
 

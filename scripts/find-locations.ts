@@ -1,6 +1,6 @@
 /**
  * Replaces positions that came from Google by positions of the city: restaurant permits first, then the city geocoder.
- * npm run data:locate -- --source <folder with block files> [--borough brooklyn]
+ * npm run data:locate -- --source <folder with block files> [--borough brooklyn|queens]
  */
 import { parseArgs } from 'node:util';
 import type { LocationsFile, PlaceIdsFile } from '../src/data/types.ts';

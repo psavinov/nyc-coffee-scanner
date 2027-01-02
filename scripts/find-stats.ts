@@ -1,6 +1,6 @@
 /**
  * Collects social and economic figures for every block from public sources.
- * npm run data:stats [-- --borough brooklyn]
+ * npm run data:stats [-- --borough brooklyn|queens]
  *
  * Income, rent and age come from census tracts of about four blocks and not from the smaller block groups: those
  * have no value for a quarter of Manhattan and a typical margin of error of 46% (tracts: 30% for the income).

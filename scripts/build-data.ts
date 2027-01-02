@@ -3,7 +3,7 @@
  * npm run data:build -- --source <folder with block files> [--accept-new]
  * npm run data:verify    checks the JSON in the repository without the block files
  * npm run data:touch     sets the update date to now
- * All of them work on Manhattan, or with --borough brooklyn on Brooklyn.
+ * All of them work on Manhattan, or on another borough, for example with --borough brooklyn.
  */
 import { parseArgs } from 'node:util';
 import type {
