@@ -144,3 +144,46 @@ test('the list of blocks follows the filters and opens a block', async () => {
   await user.click(within(within(list).getAllByRole('listitem')[0]!).getByRole('button'));
   expect(await screen.findByRole('dialog', { name: /St – / })).toHaveTextContent('Subway exits');
 });
+
+test('the block card shows what is within a 5-minute walk', async () => {
+  const { id } = model.blocks[0]!;
+  const old = model.walks[id]!;
+  model.walks[id] = { residents: 12_300, jobs: 4500, riders: 0, specialty: 2, regular: 5 };
+  await openApp();
+  act(() => useStore.getState().openBlock(id));
+  const section = screen.getByRole('heading', { name: 'Within a 5-minute walk' }).parentElement!;
+  for (const text of [
+    'Residents12,300',
+    'Jobs4,500',
+    'Subway ridersNo station nearby',
+    'Coffee shops7, of them 2 specialty',
+  ])
+    expect(section).toHaveTextContent(text);
+  model.walks[id] = old;
+});
+
+test('the list of blocks puts the best ones for an idea first', async () => {
+  const { user } = await openApp();
+  await user.click(screen.getByRole('button', { name: 'List of blocks' }));
+  const list = await screen.findByRole('dialog', { name: 'List of blocks' });
+  const rows = () => within(list).getAllByRole('listitem');
+  const before = rows()[0]!.textContent;
+  await user.selectOptions(within(list).getByRole('combobox', { name: 'Best for' }), 'commuter');
+  expect(list).toHaveTextContent('Score: 50% subway riders');
+  expect(list).toHaveTextContent('other blocks of Manhattan');
+  const scores = rows().map((r) => Number(/Score (\d+) of 100/.exec(r.textContent)![1]));
+  expect(scores).toEqual([...scores].sort((a, b) => b - a));
+  expect(rows()[0]).toHaveTextContent(/[\d,]+ subway riders · \d+ coffee shops?/);
+  await user.selectOptions(within(list).getByRole('combobox', { name: 'Best for' }), '');
+  expect(rows()[0]!.textContent).toBe(before);
+});
+
+test('on a phone the menu closes when a block is opened from the list', async () => {
+  const { user } = await openApp({ phone: true });
+  await user.click(screen.getByRole('button', { name: 'Open menu' }));
+  await user.click(screen.getByRole('button', { name: 'List of blocks' }));
+  const list = await screen.findByRole('dialog', { name: 'List of blocks' });
+  await user.click(within(within(list).getAllByRole('listitem')[0]!).getByRole('button'));
+  expect(await screen.findByRole('dialog', { name: / – / })).toBeInTheDocument();
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+});

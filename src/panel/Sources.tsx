@@ -4,7 +4,7 @@ import { formatUpdate } from '../i18n/format.ts';
 import { useModel } from '../state/context.ts';
 import { useStore } from '../state/store.ts';
 
-const TEXTS = ['specialty', 'other', 'excluded', 'stats'] as const;
+const TEXTS = ['specialty', 'other', 'excluded', 'stats', 'walk'] as const;
 const USED = [
   'doh',
   'nys',

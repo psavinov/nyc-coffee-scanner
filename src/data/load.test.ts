@@ -14,7 +14,7 @@ test.each([
 ] as const)('loads the files of %s and builds lookups', async (borough, blocks, places) => {
   const fetch = serve();
   const model = await loadModel(borough);
-  expect(fetch).toHaveBeenCalledTimes(5);
+  expect(fetch).toHaveBeenCalledTimes(6);
   expect(model.borough).toBe(borough);
   expect(model.placeById.size).toBe(places);
   expect(model.blockById.size).toBe(blocks);

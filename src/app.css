@@ -6,6 +6,11 @@
 :root[data-mantine-color-scheme='dark'] {
   --muted: #b9b0a6;
 }
+/* Mantine takes the text color of the light theme, and white on the light brown is hard to read. */
+:root[data-mantine-color-scheme='dark']
+  .mantine-Button-root[data-variant='filled']:not([data-disabled]) {
+  color: #000;
+}
 html,
 body,
 #root {
@@ -175,11 +180,41 @@ body,
 :root[data-mantine-color-scheme='dark'] .danger {
   color: #ffa8a8;
 }
-.legend {
+.corner {
   position: absolute;
   z-index: 10;
   left: 12px;
   bottom: calc(40px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.compare-on-map {
+  box-shadow: var(--mantine-shadow-md);
+}
+.compare th,
+.compare td {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.compare tbody th {
+  font-weight: 400;
+  color: var(--muted);
+}
+.compare tbody .compare-group {
+  padding-top: 16px;
+  font-weight: 700;
+  color: var(--mantine-color-text);
+}
+.compare-name {
+  border-bottom: 0;
+}
+.compare-name th {
+  padding-bottom: 0;
+}
+.compare .best {
+  font-weight: 700;
 }
 .legend-title {
   display: flex;

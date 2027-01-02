@@ -211,17 +211,24 @@ export function midweeks(month: string): [string, string][] {
   }
 }
 
-async function fromSubway({ json }: Sources, areas: Areas, borough: Borough) {
+export interface Stations {
+  exits: { id: string; at: Position }[];
+  /** People who enter a station on an average day, by the id of the station. */
+  riders: Map<string, number>;
+}
+
+/** The subway stations of one borough, or of the whole city. */
+export async function getStations(json: Sources['json'], borough?: Borough): Promise<Stations> {
   const weeks = midweeks(PERIODS.riders);
   const [exits, ...counts] = await Promise.all([
     rows(json, `${STATE}i9wp-a4ja`, {
       select: 'complex_id,entrance_latitude,entrance_longitude',
-      where: `borough='${CODES[borough].subway}'`,
+      ...(borough && { where: `borough='${CODES[borough].subway}'` }),
     }),
     ...weeks.map(([from, to]) =>
       rows(json, `${STATE}5wq4-mkjj`, {
         select: 'station_complex_id,sum(ridership) as riders',
-        where: `borough='${CODES[borough].name}' AND transit_mode='subway' AND transit_timestamp>='${from}T00:00:00' AND transit_timestamp<'${to}T00:00:00'`,
+        where: `${borough ? `borough='${CODES[borough].name}' AND ` : ''}transit_mode='subway' AND transit_timestamp>='${from}T00:00:00' AND transit_timestamp<'${to}T00:00:00'`,
         group: 'station_complex_id',
       }),
     ),
@@ -229,12 +236,21 @@ async function fromSubway({ json }: Sources, areas: Areas, borough: Borough) {
   const riders = new Map<string, number>();
   for (const r of counts.flat())
     add(riders, r['station_complex_id']!, Number(r['riders']) / (weeks.length * 3));
+  return {
+    exits: exits!.flatMap((e) => {
+      const at = position(e, 'entrance_latitude', 'entrance_longitude');
+      return at ? [{ id: e['complex_id']!, at }] : [];
+    }),
+    riders,
+  };
+}
+
+async function fromSubway({ json }: Sources, areas: Areas, borough: Borough) {
+  const { exits, riders } = await getStations(json, borough);
   const stations = new Map<string, Set<string>>();
-  for (const e of exits!) {
-    const at = position(e, 'entrance_latitude', 'entrance_longitude');
-    for (const id of at ? areas.near(at, WALK) : [])
-      stations.set(id, (stations.get(id) ?? new Set()).add(e['complex_id']!));
-  }
+  for (const e of exits)
+    for (const id of areas.near(e.at, WALK))
+      stations.set(id, (stations.get(id) ?? new Set()).add(e.id));
   return (id: string) => {
     const sum = [...(stations.get(id) ?? [])].reduce((n, s) => n + (riders.get(s) ?? 0), 0);
     return { riders: Math.round(sum / 100) * 100 };

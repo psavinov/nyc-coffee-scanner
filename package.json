@@ -22,6 +22,7 @@
     "data:locate": "node scripts/find-locations.ts",
     "data:websites": "node scripts/find-websites.ts",
     "data:stats": "node scripts/find-stats.ts",
+    "data:walks": "node scripts/find-walks.ts",
     "data:build": "node scripts/build-data.ts",
     "data:verify": "node scripts/build-data.ts verify && node scripts/build-data.ts verify --borough brooklyn && node scripts/build-data.ts verify --borough queens",
     "data:touch": "node scripts/build-data.ts touch",

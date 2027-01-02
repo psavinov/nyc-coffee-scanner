@@ -65,12 +65,12 @@ test('the other borough replaces the map, the search and the lists', async () =>
   const { user, fetch } = await openApp();
   const loaded = (b: 'manhattan' | 'brooklyn') =>
     fetch.mock.calls.filter(([url]) => Object.values(DATA_URLS[b]).includes(String(url))).length;
-  expect([loaded('manhattan'), loaded('brooklyn')]).toEqual([5, 0]);
+  expect([loaded('manhattan'), loaded('brooklyn')]).toEqual([6, 0]);
   act(() => useStore.getState().setNeighbourhoods(['chelsea']));
   fakeMap.fitBounds.mockClear();
   await user.click(screen.getByRole('radio', { name: 'Brooklyn' }));
   await waitFor(() => expect(features('blocks')).toHaveLength(brooklynModel.blocks.length));
-  expect([loaded('manhattan'), loaded('brooklyn')]).toEqual([5, 5]);
+  expect([loaded('manhattan'), loaded('brooklyn')]).toEqual([6, 6]);
   const [w, south, east, n] = fakeMap.fitBounds.mock.lastCall![0] as number[];
   expect(inBrooklyn(w!, south!) && inBrooklyn(east!, n!)).toBe(true);
   expect(

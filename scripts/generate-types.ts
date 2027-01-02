@@ -15,6 +15,7 @@ export type Place = PlacesFile[number];
 export type Block = BlocksFile[number];
 export type Neighbourhood = NeighbourhoodsFile[number];
 export type BlockStats = StatsFile[string];
+export type BlockWalk = WalksFile[string];
 export type Chain = ChainsFile[number];
 export type PlaceIdEntry = PlaceIdsFile[number];
 export type WebsiteEntry = WebsitesFile[string];

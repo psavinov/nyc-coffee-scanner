@@ -1,11 +1,13 @@
 import { Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
+import { CompareButtons } from '../compare/CompareButtons.tsx';
 import type { Block } from '../data/types.ts';
 import { formatArea } from '../i18n/format.ts';
 import { placesOf } from '../logic/blocks.ts';
 import { useModel } from '../state/context.ts';
 import { PLACE_TYPES, useStore } from '../state/store.ts';
 import { BlockStats } from './BlockStats.tsx';
+import { BlockWalk } from './BlockWalk.tsx';
 import { blockTitle } from './links.ts';
 import { PlaceIcon } from './PlaceIcon.tsx';
 import { SidePanel } from './SidePanel.tsx';
@@ -54,6 +56,8 @@ export function BlockSummary({ block, isPhone }: { block: Block; isPhone: boolea
           {model.neighbourhoodById.get(block.neighbourhoodId)?.name[language]} ·{' '}
           {t('block.count', { count: places.length })}
         </Text>
+        <CompareButtons block={block} />
+        <BlockWalk blockId={block.id} />
         <section>
           <Title order={3} size="h4" mb={4}>
             {t('block.places')}

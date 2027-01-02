@@ -13,18 +13,22 @@ import queensNeighbourhoods from '../../data/queens/neighbourhoods.json?url';
 import queensPlaces from '../../data/queens/places.json?url';
 import stats from '../../data/stats.json?url';
 import queensStats from '../../data/queens/stats.json?url';
+import walks from '../../data/walks.json?url';
+import brooklynWalks from '../../data/brooklyn/walks.json?url';
+import queensWalks from '../../data/queens/walks.json?url';
 import type { Borough } from './boroughs.ts';
 import { createModel, type DataFiles, type Model } from './model.ts';
 
 /** Separate files with a hash in the name, so old and new data are never mixed. */
 export const DATA_URLS: Record<Borough, Record<keyof DataFiles, string>> = {
-  manhattan: { blocks, places, neighbourhoods, meta, stats },
+  manhattan: { blocks, places, neighbourhoods, meta, stats, walks },
   brooklyn: {
     blocks: brooklynBlocks,
     places: brooklynPlaces,
     neighbourhoods: brooklynNeighbourhoods,
     meta: brooklynMeta,
     stats: brooklynStats,
+    walks: brooklynWalks,
   },
   queens: {
     blocks: queensBlocks,
@@ -32,6 +36,7 @@ export const DATA_URLS: Record<Borough, Record<keyof DataFiles, string>> = {
     neighbourhoods: queensNeighbourhoods,
     meta: queensMeta,
     stats: queensStats,
+    walks: queensWalks,
   },
 };
 
@@ -41,12 +46,13 @@ export async function loadModel(borough: Borough): Promise<Model> {
     if (!r.ok) throw new Error(`${borough}, ${name}: ${r.status}`);
     return (await r.json()) as DataFiles[K];
   };
-  const [blocks, places, neighbourhoods, meta, stats] = await Promise.all([
+  const [blocks, places, neighbourhoods, meta, stats, walks] = await Promise.all([
     get('blocks'),
     get('places'),
     get('neighbourhoods'),
     get('meta'),
     get('stats'),
+    get('walks'),
   ]);
-  return createModel(borough, { blocks, places, neighbourhoods, meta, stats });
+  return createModel(borough, { blocks, places, neighbourhoods, meta, stats, walks });
 }

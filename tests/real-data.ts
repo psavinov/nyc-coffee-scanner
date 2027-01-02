@@ -12,6 +12,7 @@ const readFolder = (folder: string): DataFiles => {
     neighbourhoods: read('neighbourhoods'),
     meta: read('meta'),
     stats: read('stats'),
+    walks: read('walks'),
   };
 };
 export const filesOf: Record<Borough, DataFiles> = {

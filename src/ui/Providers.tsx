@@ -1,4 +1,4 @@
-import { createTheme, MantineProvider, type MantineColorsTuple } from '@mantine/core';
+import { Button, createTheme, MantineProvider, type MantineColorsTuple } from '@mantine/core';
 import { useColorScheme } from '@mantine/hooks';
 import { useEffect, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -25,6 +25,8 @@ const theme = createTheme({
   colors: { coffee },
   defaultRadius: 'md',
   respectReducedMotion: true,
+  // Named, so that app.css finds it.
+  components: { Button: Button.extend({ defaultProps: { variant: 'filled' } }) },
 });
 
 /** The chosen theme, or the one of the system. */

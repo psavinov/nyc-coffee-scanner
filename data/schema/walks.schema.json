@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WalksFile",
+  "description": "What is within a walk of about five minutes (400 m in a straight line) from the centre of a block, by block id. The block itself counts, and blocks of the other boroughs too.",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^[A-Za-z0-9-]+(_[A-Za-z0-9-]+){2,4}$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["residents", "jobs", "riders", "specialty", "regular"],
+    "properties": {
+      "residents": { "type": "integer", "minimum": 0 },
+      "jobs": { "type": "integer", "minimum": 0 },
+      "riders": {
+        "description": "People who enter the subway stations with an exit within the walk, on an average day from Tuesday to Thursday. Every station counts once.",
+        "type": "integer",
+        "minimum": 0
+      },
+      "specialty": { "description": "Specialty coffee shops.", "type": "integer", "minimum": 0 },
+      "regular": { "description": "Regular coffee shops.", "type": "integer", "minimum": 0 }
+    }
+  }
+}

@@ -28,6 +28,29 @@ function distanceToLine([x, y]: Position, a: number[], b: number[]): number {
   return Math.hypot(ax + along * dx, ay + along * dy);
 }
 
+/** Metres between the borders of two blocks, 0 when they touch. */
+export function distanceBetween(a: readonly number[][], b: readonly number[][]): number {
+  const from = (points: readonly number[][], ring: readonly number[][]) =>
+    Math.min(
+      ...points.flatMap((p) =>
+        ring.map((c, i) => distanceToLine(p as Position, c, ring[(i + 1) % ring.length]!)),
+      ),
+    );
+  return Math.min(from(a, b), from(b, a));
+}
+
+/** Evenly spread points inside a block, or its centre when the block is very narrow. */
+export function gridPoints(ring: readonly number[][], size: number, centre: Position): Position[] {
+  const [west, east, south, north] = boxOf(ring);
+  const points: Position[] = [];
+  for (let i = 0.5; i < size; i++)
+    for (let j = 0.5; j < size; j++) {
+      const p: Position = [west + (i * (east - west)) / size, south + (j * (north - south)) / size];
+      if (isInside(p, ring)) points.push(p);
+    }
+  return points.length ? points : [centre];
+}
+
 /** Answers which block a position or a shape belongs to. */
 export class Areas {
   private readonly items;
@@ -46,6 +69,22 @@ export class Areas {
         ({ corners }) =>
           isInside(p, corners) ||
           corners.some((c, i) => distanceToLine(p, c, corners[(i + 1) % corners.length]!) < metres),
+      )
+      .map((b) => b.id);
+  }
+
+  /** Blocks whose box is nearer to the box of the shape than the given metres. */
+  nearBox(shape: readonly number[][], metres: number): string[] {
+    const [west, east, south, north] = boxOf(shape);
+    const dy = metres / METRES;
+    const dx = dy / NARROW;
+    return this.items
+      .filter(
+        ({ box }) =>
+          box[0] <= east + dx &&
+          box[1] >= west - dx &&
+          box[2] <= north + dy &&
+          box[3] >= south - dy,
       )
       .map((b) => b.id);
   }

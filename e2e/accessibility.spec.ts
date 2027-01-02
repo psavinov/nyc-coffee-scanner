@@ -59,12 +59,26 @@ for (const theme of ['light', 'dark'] as const)
       const card = page.getByRole('dialog', { name: 'Birch Coffee' });
       await card.locator('.notes button').click();
       await card.locator('textarea').fill('x');
+      await check(page, 'writing a note');
       await card.locator('button[type=submit]').click();
       await expect(card.locator('time')).toBeVisible();
       await check(page, 'card');
       await card.locator('button').last().click();
       await expect(page.getByRole('dialog', { name: /St – / })).toBeVisible();
       await check(page, 'block');
+      await page.locator('.side-panel .mantine-Button-root').first().click();
+      await page.locator('.side-panel .mantine-Button-root').nth(1).click();
+      await expect(page.locator('.compare')).toBeVisible();
+      await check(page, 'comparison');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.compare')).toHaveCount(0);
+      // The focus is not lost, although the card that opened the comparison is closed.
+      await expect(page.locator('button:focus')).toHaveCount(1);
+      await check(page, 'map with a comparison');
+      await openMenu(page);
+      await windows.first().click();
+      await page.locator('.mantine-Modal-content select').selectOption('office');
+      await check(page, 'ranking');
     });
 
 test('everything works with the keyboard only', async ({ page, browserName }) => {

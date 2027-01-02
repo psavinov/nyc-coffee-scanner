@@ -58,6 +58,7 @@ export function Menu({ open, isPhone, onChange }: Props) {
   const { t } = useTranslation();
   const button = useRef<HTMLButtonElement>(null);
   const changed = useRef(false);
+  const hasWindow = useStore((s) => s.dialog !== null);
 
   // The button moves when the menu opens or closes, and the focus stays on it.
   useEffect(() => {
@@ -88,7 +89,7 @@ export function Menu({ open, isPhone, onChange }: Props) {
 
   if (!open)
     return (
-      <header className="bar">
+      <header className="bar" inert={hasWindow}>
         {toggle}
         <Title order={1} className="app-name">
           {APP_NAME}

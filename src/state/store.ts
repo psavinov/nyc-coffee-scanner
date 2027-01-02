@@ -2,13 +2,15 @@ import { create } from 'zustand';
 import { BOROUGHS, type Borough } from '../data/boroughs.ts';
 import type { PlaceType } from '../data/types.ts';
 import { detectLanguage } from '../i18n/detect.ts';
+import { MAX_COMPARED, type ComparedBlock } from '../logic/compare.ts';
+import type { Concept } from '../logic/fit.ts';
 import { rangesOf, type StatFilters, type StatName, type StatRange } from '../logic/stats.ts';
 import { stored } from './storage.ts';
 
 export type Highlight = 'noPlaces' | 'noSpecialty' | 'subway' | 'bus' | 'offices';
 export type Language = 'en' | 'ru' | 'es';
 export type Theme = 'light' | 'dark';
-export type Dialog = 'contact' | 'sources' | 'notes' | 'blocks';
+export type Dialog = 'contact' | 'sources' | 'notes' | 'blocks' | 'compare';
 
 export const PLACE_TYPES: readonly PlaceType[] = ['specialty', 'regular', 'other'];
 export const HIGHLIGHTS: readonly Highlight[] = [
@@ -53,6 +55,10 @@ interface State {
   placeId: string | null;
   blockId: string | null;
   dialog: Dialog | null;
+  /** The order of the list of blocks. */
+  concept: Concept | null;
+  /** Blocks of all boroughs, until the page is closed. */
+  compared: readonly ComparedBlock[];
   /** Closes what is open. The neighborhoods belong to the old borough, the other filters stay. */
   setBorough(borough: Borough): void;
   setTypes(types: PlaceType[]): void;
@@ -65,6 +71,9 @@ interface State {
   setMenuOpen(open: boolean): void;
   setShowOverlays(show: boolean): void;
   setShowPlaces(show: boolean): void;
+  setConcept(concept: Concept | null): void;
+  /** Adds the block, if there is room, or removes it. */
+  toggleCompared(item: ComparedBlock): void;
   openPlace(id: string): void;
   openBlock(id: string): void;
   openDialog(dialog: Dialog): void;
@@ -111,6 +120,8 @@ export const initialState = () => {
     placeId: null,
     blockId: null,
     dialog: null,
+    concept: null,
+    compared: [],
   };
 };
 
@@ -151,6 +162,13 @@ export const useStore = create<State>()((set, get) => {
     setMenuOpen: (menuOpen) => save({ menuOpen }),
     setShowOverlays: (showOverlays) => set({ showOverlays }),
     setShowPlaces: (showPlaces) => set({ showPlaces }),
+    setConcept: (concept) => set({ concept }),
+    toggleCompared: (item) =>
+      set(({ compared }) => {
+        const others = compared.filter((c) => c.block.id !== item.block.id);
+        if (others.length < compared.length) return { compared: others };
+        return compared.length < MAX_COMPARED ? { compared: [...compared, item] } : {};
+      }),
     openPlace: (placeId) => set({ placeId, blockId: null, dialog: null }),
     openBlock: (blockId) => set({ blockId, placeId: null, dialog: null }),
     openDialog: (dialog) => set({ dialog, placeId: null, blockId: null }),

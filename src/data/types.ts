@@ -188,6 +188,29 @@ export interface StatsFile {
 }
 
 
+/**
+ * What is within a walk of about five minutes (400 m in a straight line) from the centre of a block, by block id. The block itself counts, and blocks of the other boroughs too.
+ */
+export interface WalksFile {
+  [k: string]: {
+    residents: number;
+    jobs: number;
+    /**
+     * People who enter the subway stations with an exit within the walk, on an average day from Tuesday to Thursday. Every station counts once.
+     */
+    riders: number;
+    /**
+     * Specialty coffee shops.
+     */
+    specialty: number;
+    /**
+     * Regular coffee shops.
+     */
+    regular: number;
+  };
+}
+
+
 export interface WebsitesFile {
   [k: string]: {
     url: string | null;
@@ -201,6 +224,7 @@ export type Place = PlacesFile[number];
 export type Block = BlocksFile[number];
 export type Neighbourhood = NeighbourhoodsFile[number];
 export type BlockStats = StatsFile[string];
+export type BlockWalk = WalksFile[string];
 export type Chain = ChainsFile[number];
 export type PlaceIdEntry = PlaceIdsFile[number];
 export type WebsiteEntry = WebsitesFile[string];

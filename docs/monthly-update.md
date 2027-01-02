@@ -32,7 +32,15 @@ The commands work on Manhattan (`data`). For Brooklyn (`data/brooklyn`) and Quee
    - Corrections go to `data/websites.manual.json`, which always wins. `"url": null` means "has no website".
    - Look for websites of new specialty and regular coffee shops by hand. Then build again (step 2).
 
-4. **Check and publish**:
+4. **Walking distances**, once for all boroughs, after the last of them was built:
+
+   ```sh
+   npm run data:walks
+   ```
+
+   It adds up residents, jobs, subway riders and coffee shops within 400 m of each block and writes `walks.json` of every borough. A test fails when this step was forgotten.
+
+5. **Check and publish**:
 
    ```sh
    npm run data:verify && npm test
@@ -50,7 +58,7 @@ The commands work on Manhattan (`data`). For Brooklyn (`data/brooklyn`) and Quee
 npm run data:stats
 ```
 
-It takes about half a minute and writes `data/stats.json` and the update date. Run it after blocks were added or got another shape, and when a source has a newer period. The periods are in `PERIODS` in `scripts/find-stats.ts`; change the years in the texts `sources.*` together with them.
+It takes about half a minute and writes `data/stats.json` and the update date. Run `npm run data:walks` afterwards. Run it after blocks were added or got another shape, and when a source has a newer period. The periods are in `PERIODS` in `scripts/find-stats.ts`; change the years in the texts `sources.*` together with them.
 
 | Figure                   | Source                                       | New data                 |
 | ------------------------ | -------------------------------------------- | ------------------------ |

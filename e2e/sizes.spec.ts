@@ -24,7 +24,9 @@ test.describe('screen sizes', () => {
           await page.evaluate(() =>
             [
               document.documentElement,
-              ...document.querySelectorAll('.menu, .menu-body, .side-panel'),
+              ...document.querySelectorAll(
+                '.menu, .menu-body, .side-panel, .mantine-Modal-content',
+              ),
             ]
               .filter((e) => e.scrollWidth > e.clientWidth + 1)
               .map((e) => e.className || e.tagName),
@@ -48,6 +50,11 @@ test.describe('screen sizes', () => {
       const close = (await card.getByRole('button', { name: 'Close' }).boundingBox())!;
       expect([close.width, close.height].map(Math.round)).toEqual([44, 44]);
       await card.getByRole('button', { name: 'Show the block' }).click();
+      await noSidewaysScroll();
+      await page.getByRole('button', { name: 'Add to comparison' }).click();
+      await noSidewaysScroll();
+      await page.locator('.side-panel').getByRole('button', { name: 'Compare (1)' }).click();
+      await expect(page.locator('.compare')).toBeVisible();
       await noSidewaysScroll();
     });
 });
