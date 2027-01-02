@@ -137,7 +137,7 @@ test('the list of blocks follows the filters and opens a block', async () => {
   await user.click(screen.getByRole('switch', { name: 'Subway exit' }));
   await user.click(screen.getByRole('button', { name: 'List of blocks' }));
   const list = await screen.findByRole('dialog', { name: 'List of blocks' });
-  expect(list).toHaveTextContent('320 blocks found');
+  expect(list).toHaveTextContent('321 blocks found');
   expect(within(list).getAllByRole('listitem')).toHaveLength(50);
   await user.click(within(list).getByRole('button', { name: 'Show more' }));
   expect(within(list).getAllByRole('listitem')).toHaveLength(100);

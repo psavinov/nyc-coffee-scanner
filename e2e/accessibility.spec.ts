@@ -83,7 +83,7 @@ test('everything works with the keyboard only', async ({ page, browserName }) =>
   };
   await reach('Subway exit', 'switch');
   await page.keyboard.press('Space');
-  await expect(page.getByText('320 blocks found')).toBeVisible();
+  await expect(page.getByText('321 blocks found')).toBeVisible();
   await reach('List of blocks', 'button');
   await page.keyboard.press('Enter');
   const list = page.getByRole('dialog', { name: 'List of blocks' });
@@ -96,5 +96,5 @@ test('everything works with the keyboard only', async ({ page, browserName }) =>
   await expect(block).toHaveCount(0);
   await reach(/Clear all filters/, 'button');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('320 blocks found')).toHaveCount(0);
+  await expect(page.getByText('321 blocks found')).toHaveCount(0);
 });

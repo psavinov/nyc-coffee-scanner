@@ -32,7 +32,7 @@ describe('with the real data', () => {
     'every block is in exactly one range of %s, and no range is empty',
     (name) => {
       const sizes = rangesOf(name).map((range) => count({ [name]: [range] }));
-      expect(sizes.reduce((a, b) => a + b, 0)).toBe(1184);
+      expect(sizes.reduce((a, b) => a + b, 0)).toBe(1195);
       expect(Math.min(...sizes)).toBeGreaterThan(20);
     },
   );

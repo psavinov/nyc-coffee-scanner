@@ -54,8 +54,8 @@ test('filters work together and are cleared together, without changing the tools
   expect(features('places').every((f) => f.properties['type'] === 'other')).toBe(true);
   expect(clear).toHaveTextContent('Clear all filters (3)');
   await user.click(clear);
-  expect(features('blocks')).toHaveLength(1184);
-  expect(features('places')).toHaveLength(3900);
+  expect(features('blocks')).toHaveLength(1195);
+  expect(features('places')).toHaveLength(3907);
   expect(screen.getByRole('switch', { name: 'Bus stop' })).not.toBeChecked();
   expect(screen.getByRole('switch', { name: /Show coffee places/ })).toBeChecked();
 });
@@ -66,7 +66,7 @@ test('"no coffee places at all" is the first highlight', async () => {
   const first = within(group).getAllByRole('switch')[0]!;
   expect(first).toHaveAccessibleName('No coffee places at all');
   await user.click(first);
-  expect(screen.getByText('238 blocks found')).toBeInTheDocument();
+  expect(screen.getByText('244 blocks found')).toBeInTheDocument();
 });
 
 test('socio-economic filters are in a closed group and can be combined', async () => {
@@ -88,7 +88,7 @@ test('socio-economic filters are in a closed group and can be combined', async (
   await user.click(screen.getByRole('checkbox', { name: '50,000 or more' }));
   expect(features('blocks').length).toBeLessThan(166);
   await user.click(screen.getByRole('button', { name: 'Clear all filters (3)' }));
-  expect(features('blocks')).toHaveLength(1184);
+  expect(features('blocks')).toHaveLength(1195);
   expect(income).toHaveTextContent(/^Household income$/);
 });
 

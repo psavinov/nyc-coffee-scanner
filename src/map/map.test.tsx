@@ -13,7 +13,7 @@ const birch = realModel.places.find((p) => p.name === 'Birch Coffee')!;
 
 test('shows all blocks with colours and no place icons at first', async () => {
   await openApp();
-  expect(features('blocks')).toHaveLength(1184);
+  expect(features('blocks')).toHaveLength(1195);
   expect(paint('blocks')['fill-opacity']).not.toBe(0);
   expect(fakeMap.layers.get('blocks')?.['beforeId']).toBe(ANCHOR);
   expect(fakeMap.sources.has('places')).toBe(false);
@@ -29,8 +29,8 @@ test('shows all blocks with colours and no place icons at first', async () => {
 test('hiding the colours keeps highlights and hides the legend', async () => {
   const { user } = await openApp();
   await user.click(screen.getByRole('switch', { name: 'Subway exit' }));
-  expect([marks(1), marks(-1)]).toEqual([320, 864]);
-  expect(screen.getByText('320 blocks found')).toBeInTheDocument();
+  expect([marks(1), marks(-1)]).toEqual([321, 874]);
+  expect(screen.getByText('321 blocks found')).toBeInTheDocument();
   await user.click(screen.getByRole('switch', { name: 'Show block colors' }));
   expect(paint('blocks')['fill-opacity']).toBe(0);
   expect(fakeMap.layers.has('highlight-inner')).toBe(true);
@@ -40,7 +40,7 @@ test('hiding the colours keeps highlights and hides the legend', async () => {
 test('place icons can be shown, follow the filters and are grouped', async () => {
   const { user } = await openApp();
   await user.click(screen.getByRole('switch', { name: /Show coffee places/ }));
-  expect(features('places')).toHaveLength(3900);
+  expect(features('places')).toHaveLength(3907);
   await user.click(screen.getByRole('checkbox', { name: /Specialty coffee/ }));
   expect(features('places')).toHaveLength(296);
   await clickMap({ layer: 'clusters', point: [1, 2] });
@@ -89,7 +89,7 @@ test('without WebGL there is a message, and search and lists still work', async 
   const { user } = await openApp({ webgl: false });
   expect(await screen.findByText(/WebGL is off/)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'List of blocks' }));
-  expect(await screen.findByText('1184 blocks found')).toBeInTheDocument();
+  expect(await screen.findByText('1195 blocks found')).toBeInTheDocument();
 });
 
 test('the legend explains the ranges and can be closed', async () => {

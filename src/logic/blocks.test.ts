@@ -32,25 +32,25 @@ test.each([
 test('the blocks are spread over the ranges as planned', () => {
   const sizes = [0, 0, 0, 0, 0];
   for (const v of viewBlocks(model, none)) sizes[v.range]!++;
-  expect(sizes).toEqual([238, 507, 308, 111, 20]);
+  expect(sizes).toEqual([244, 512, 308, 111, 20]);
   expect(viewBlocks(model, none).every((v) => v.highlighted === null)).toBe(true);
 });
 
 describe('highlights', () => {
   test.each<[HighlightName[], number]>([
-    [['noPlaces'], 238],
-    [['noPlaces', 'noSpecialty'], 238],
-    [['noSpecialty'], 956],
-    [['subway'], 320],
-    [['bus'], 871],
-    [['offices'], 311],
+    [['noPlaces'], 244],
+    [['noPlaces', 'noSpecialty'], 244],
+    [['noSpecialty'], 967],
+    [['subway'], 321],
+    [['bus'], 878],
+    [['offices'], 312],
     [['noSpecialty', 'subway', 'offices'], 88],
     [['noSpecialty', 'subway', 'bus', 'offices'], 65],
   ])('%j marks %i blocks', (highlights, expected) => expect(count(highlights)).toBe(expected));
 
   test.each<[HighlightName, number]>([
-    ['noPlaces', 238],
-    ['noSpecialty', 956],
+    ['noPlaces', 244],
+    ['noSpecialty', 967],
   ])('%s does not depend on the type filter', (name, expected) => {
     const views = viewBlocks(model, { ...none, types: ['regular'], highlights: [name] });
     expect(views.filter((v) => v.highlighted)).toHaveLength(expected);

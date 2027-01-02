@@ -125,7 +125,7 @@
   "contact.website": "Website",
   "sources.title": "Sources",
   "sources.how": "How the data is collected",
-  "sources.area.manhattan": "The map covers all of Manhattan. A block is usually about two streets high and one avenue wide. Where the streets are not a regular grid, blocks of a similar size follow the real streets. Brooklyn and Queens have their own maps: choose them at the top of the menu.",
+  "sources.area.manhattan": "The map covers all of Manhattan and Roosevelt Island. A block is usually about two streets high and one avenue wide. Where the streets are not a regular grid, blocks of a similar size follow the real streets. Brooklyn and Queens have their own maps: choose them at the top of the menu.",
   "sources.area.brooklyn": "The map covers the north and west of Brooklyn: from Greenpoint and Bushwick over Bedford-Stuyvesant, Crown Heights and Park Slope to Sunset Park and Bay Ridge. A block on the map is usually two city blocks, so that it has about the size of a block in Manhattan. Parks, cemeteries and port areas are left out.",
   "sources.area.queens": "The map covers the west of Queens: Astoria, Long Island City, Sunnyside and Ridgewood. A block on the map is usually two city blocks, so that it has about the size of a block in Manhattan. Parks, cemeteries, rail yards and port areas are left out.",
   "sources.specialty": "“Specialty” is our judgment. It is based on own roasting, a known specialty roaster, or pour-over and single-origin coffee. Large chains count as regular.",
