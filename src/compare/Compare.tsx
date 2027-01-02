@@ -96,7 +96,7 @@ function Content({ isPhone }: { isPhone: boolean }) {
     <Stack gap="sm">
       <Table className="compare" layout="fixed" horizontalSpacing={isPhone ? 6 : 'sm'}>
         <Table.Thead>
-          <Table.Tr>
+          <Table.Tr className="compare-name">
             {!isPhone && <Table.Td />}
             {compared.map((c) => (
               <Table.Th key={c.block.id} scope="col">
@@ -106,17 +106,24 @@ function Content({ isPhone }: { isPhone: boolean }) {
                 <Text size="sm" c="var(--muted)">
                   {c.neighbourhood?.[language]}, {t(`borough.${c.borough}`)}
                 </Text>
+              </Table.Th>
+            ))}
+          </Table.Tr>
+          {/* An own row, so that the buttons are on one level under titles of different length. */}
+          <Table.Tr>
+            {!isPhone && <Table.Td />}
+            {compared.map((c) => (
+              <Table.Td key={c.block.id} pt={6}>
                 <Button
                   variant="default"
                   size="compact-sm"
                   px={6}
-                  mt={6}
                   aria-label={t('compare.removeOf', { block: blockTitle(c.block) })}
                   onClick={() => remove(c)}
                 >
                   {t('compare.removeShort')}
                 </Button>
-              </Table.Th>
+              </Table.Td>
             ))}
           </Table.Tr>
         </Table.Thead>
