@@ -1,7 +1,7 @@
 /** Starts the whole application with the real data and the fake map. */
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { App } from '../src/App.tsx';
 import { applyLanguage } from '../src/i18n/index.ts';
 import { useNotes } from '../src/notes/store.ts';
@@ -65,7 +65,11 @@ export async function openApp(options: Options = {}) {
   const user = userEvent.setup();
   const view = render(<App />);
   await screen.findByRole('button', { name: /^(Open|Close) menu$/ });
-  if (options.webgl !== false) await screen.findByTestId('map');
+  if (options.webgl !== false) {
+    await screen.findByTestId('map');
+    // The data of the map is recorded after the first picture.
+    await waitFor(() => expect(fakeMap.sources.has('blocks')).toBe(true));
+  }
   return { user, ...mocks, ...view };
 }
 

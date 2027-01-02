@@ -59,7 +59,7 @@ test('a message disappears after eight seconds, but not under the mouse', async 
   expect(text).not.toBeInTheDocument();
 });
 
-const inBrooklyn = (lon: number, lat: number) => lon < -73.9 && lat < 40.745 && lat > 40.63;
+const inBrooklyn = (lon: number, lat: number) => lon < -73.89 && lat < 40.745 && lat > 40.6;
 
 test('the other borough replaces the map, the search and the lists', async () => {
   const { user, fetch } = await openApp();
@@ -99,7 +99,7 @@ test('the sources describe the borough that is shown', async () => {
   await waitFor(() => expect(features('blocks')).toHaveLength(brooklynModel.blocks.length));
   await user.click(screen.getByRole('button', { name: 'Sources' }));
   const dialog = await screen.findByRole('dialog', { name: 'Sources' });
-  expect(dialog).toHaveTextContent('down to 60th Street');
+  expect(dialog).toHaveTextContent('Sunset Park and Bay Ridge');
   expect(dialog).toHaveTextContent('Web search');
   expect(dialog).not.toHaveTextContent('all of Manhattan');
   expect(dialog).not.toHaveTextContent('Google Maps: checking');

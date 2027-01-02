@@ -43,5 +43,5 @@ test('services are asked for the right borough', async () => {
     Response.json({ elements: [] }),
   );
   await downloadOsm(osm as unknown as typeof fetch, CODES.brooklyn.box);
-  expect(osm.mock.calls[0]![1].body.get('data')).toContain('nwr(40.6340,-74.0350');
+  expect(osm.mock.calls[0]![1].body.get('data')).toContain('nwr(40.6050,-74.0450');
 });

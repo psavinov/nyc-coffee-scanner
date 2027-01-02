@@ -42,7 +42,7 @@ The commands work on Manhattan (`data`). For Brooklyn (`data/brooklyn`), add `--
    Commit `data` and push to `master`. The date in the menu changes only when the data changed.
    If everything was checked and nothing changed, `npm run data:touch` sets the date.
 
-   Some tests contain totals of the real data (for example 1184 blocks in Manhattan, 807 in Brooklyn, or 296 specialty shops). Update them when the change is correct.
+   Some tests contain totals of the real data (for example 1184 blocks in Manhattan, 1431 in Brooklyn, or 296 specialty shops). Update them when the change is correct.
 
 ## Socio-economic figures
 
@@ -80,7 +80,7 @@ copy (
   from read_parquet('s3://overturemaps-us-west-2/release/<release>/theme=places/type=place/*')
   where bbox.xmin between -74.0205 and -73.9060 and bbox.ymin between 40.6995 and 40.8805
     and websites is not null
-    -- Brooklyn: xmin between -74.0350 and -73.9200 and ymin between 40.6340 and 40.7400
+    -- Brooklyn: xmin between -74.0450 and -73.8900 and ymin between 40.6050 and 40.7400
 ) to 'overture.ndjson' (format json)
 """)
 ```

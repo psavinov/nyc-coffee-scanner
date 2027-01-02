@@ -40,13 +40,13 @@
         "properties": {
           "lat": {
             "type": "number",
-            "minimum": 40.63,
+            "minimum": 40.6,
             "maximum": 40.89
           },
           "lon": {
             "type": "number",
-            "minimum": -74.03,
-            "maximum": -73.9
+            "minimum": -74.05,
+            "maximum": -73.89
           }
         }
       },
