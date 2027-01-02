@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { PREFIX } from './storage.ts';
 import { countFilters, initialState, NO_FILTERS, useStore } from './store.ts';
 
@@ -49,6 +49,18 @@ test('language, theme and menu are remembered', () => {
   expect(initialState()).toMatchObject({ language: 'es', theme: 'dark', menuOpen: false });
   window.localStorage.setItem(`${PREFIX}settings`, '{"version":1,"value":{"language":"xx"}}');
   expect(initialState()).toMatchObject({ language: 'en', theme: null, menuOpen: true });
+});
+
+test('the language of the browser is used until one is chosen', () => {
+  const browser = vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['es-MX', 'en']);
+  expect(initialState()).toMatchObject({ language: 'es', chosenLanguage: null });
+  useStore.setState(initialState());
+  // Saving another setting does not make the detected language a choice.
+  s().setTheme('dark');
+  browser.mockReturnValue(['ru-RU']);
+  expect(initialState()).toMatchObject({ language: 'ru', theme: 'dark' });
+  s().setLanguage('en');
+  expect(initialState()).toMatchObject({ language: 'en', chosenLanguage: 'en', theme: 'dark' });
 });
 
 test('the borough is remembered, and settings from before Brooklyn are kept', () => {

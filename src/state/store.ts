@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { BOROUGHS, type Borough } from '../data/boroughs.ts';
 import type { PlaceType } from '../data/types.ts';
+import { detectLanguage } from '../i18n/detect.ts';
 import { rangesOf, type StatFilters, type StatName, type StatRange } from '../logic/stats.ts';
 import { stored } from './storage.ts';
 
@@ -31,7 +32,8 @@ export interface Filters {
 
 interface Settings {
   borough: Borough;
-  language: Language;
+  /** Null follows the browser. */
+  language: Language | null;
   /** Null follows the system. */
   theme: Theme | null;
   menuOpen: boolean;
@@ -40,7 +42,10 @@ interface Settings {
 interface State {
   filters: Filters;
   borough: Borough;
+  /** The language of all texts. */
   language: Language;
+  /** Null until a language is chosen in the menu, so that a detected one is never saved as a choice. */
+  chosenLanguage: Language | null;
   theme: Theme | null;
   menuOpen: boolean;
   showOverlays: boolean;
@@ -79,7 +84,7 @@ const isSettings = (v: unknown): v is Settings => {
     typeof s === 'object' &&
     s !== null &&
     BOROUGHS.includes(s.borough) &&
-    LANGUAGES.includes(s.language) &&
+    (s.language === null || LANGUAGES.includes(s.language)) &&
     (s.theme === null || s.theme === 'light' || s.theme === 'dark') &&
     typeof s.menuOpen === 'boolean'
   );
@@ -88,27 +93,32 @@ const isSettings = (v: unknown): v is Settings => {
 const settings = stored<Settings>({
   key: 'settings',
   version: 2,
-  empty: { borough: 'manhattan', language: 'en', theme: null, menuOpen: true },
+  empty: { borough: 'manhattan', language: null, theme: null, menuOpen: true },
   isValid: isSettings,
   // Version 1 had only Manhattan.
   migrate: (old) => ({ borough: 'manhattan', ...(old as object) }),
 });
 
-export const initialState = () => ({
-  ...settings.read(),
-  filters: NO_FILTERS,
-  showOverlays: true,
-  showPlaces: false,
-  placeId: null,
-  blockId: null,
-  dialog: null,
-});
+export const initialState = () => {
+  const saved = settings.read();
+  return {
+    ...saved,
+    language: saved.language ?? detectLanguage(LANGUAGES),
+    chosenLanguage: saved.language,
+    filters: NO_FILTERS,
+    showOverlays: true,
+    showPlaces: false,
+    placeId: null,
+    blockId: null,
+    dialog: null,
+  };
+};
 
 export const useStore = create<State>()((set, get) => {
-  const save = (change: Partial<Settings>) => {
+  const save = (change: Partial<State>) => {
     set(change);
-    const { borough, language, theme, menuOpen } = get();
-    settings.write({ borough, language, theme, menuOpen });
+    const { borough, chosenLanguage, theme, menuOpen } = get();
+    settings.write({ borough, language: chosenLanguage, theme, menuOpen });
   };
   const filter = (change: Partial<Filters>) =>
     set((s) => ({ filters: { ...s.filters, ...change } }));
@@ -136,7 +146,7 @@ export const useStore = create<State>()((set, get) => {
       });
     },
     clearFilters: () => set({ filters: NO_FILTERS }),
-    setLanguage: (language) => save({ language }),
+    setLanguage: (language) => save({ language, chosenLanguage: language }),
     setTheme: (theme) => save({ theme }),
     setMenuOpen: (menuOpen) => save({ menuOpen }),
     setShowOverlays: (showOverlays) => set({ showOverlays }),

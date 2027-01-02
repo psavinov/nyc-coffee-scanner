@@ -14,7 +14,7 @@ A map of coffee places in Manhattan, Brooklyn and Queens, block by block.
 - Blocks are coloured by the number of places: 0 or unknown, 1–3, 4–7, 8–12, 13 or more.
 - Filters: type of place, neighbourhood, blocks without any coffee places, without specialty coffee, with a subway exit, a bus stop, large offices or shopping malls, and socio-economic figures: income, rent, condo prices, residents, age, jobs, subway riders and empty storefronts.
 - Search by name or address, place cards with a website and a Google Maps link, and private notes that stay in your browser.
-- English, Russian and Spanish; light and dark theme; works on phones and with the keyboard.
+- English, Russian and Spanish, by the language of the browser until you choose one; light and dark theme; works on phones and with the keyboard.
 
 ## Development
 

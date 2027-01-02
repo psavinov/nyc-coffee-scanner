@@ -96,6 +96,20 @@ test('language and theme are remembered', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark');
 });
 
+for (const [locale, lang, contact] of [
+  ['es-MX', 'es', 'Contacto'],
+  ['de-DE', 'en', 'Contact'],
+] as const)
+  test.describe(`a browser in ${locale}`, () => {
+    test.use({ locale });
+    test(`starts in ${lang}`, async ({ page }) => {
+      await start(page);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await openMenu(page);
+      await expect(page.getByRole('button', { name: contact, exact: true })).toBeVisible();
+    });
+  });
+
 test('contact and sources windows', async ({ page }) => {
   await start(page);
   await openMenu(page);
