@@ -4,8 +4,11 @@ A map of coffee places in Manhattan and Brooklyn (from Greenpoint to 60th Street
 
 **https://psavinov.github.io/nyc-coffee-scanner/**
 
-![The map with blocks coloured by the number of coffee places](public/preview.png)
+![The map of Manhattan with blocks coloured by the number of coffee places](public/preview.png)
 
+![The same map of Brooklyn](docs/brooklyn.png)
+
+- Two boroughs, chosen at the top of the menu: all of Manhattan, and Brooklyn from Greenpoint and Williamsburg to Grand Army Plaza and 60th Street.
 - Blocks are coloured by the number of places: 0 or unknown, 1–3, 4–7, 8–12, 13 or more.
 - Filters: type of place, neighbourhood, blocks without any coffee places, without specialty coffee, with a subway exit, a bus stop, large offices or shopping malls, and socio-economic figures: income, rent, condo prices, residents, age, jobs, subway riders and empty storefronts.
 - Search by name or address, place cards with a website and a Google Maps link, and private notes that stay in your browser.
